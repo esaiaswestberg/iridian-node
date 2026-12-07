@@ -262,3 +262,18 @@ In KiCad's 3D view several connectors sat beside or below their pads. Each model
 - The holes are not in the corners themselves: the XLR bodies fill the front corners, and the mode switch and the USB-C area fill the back ones. The front pair sits just behind the XLR row, the back pair 11 mm in from the back edge.
 - Each hole has 3.2 mm or more of clear board around its centre (a 6 mm screw head or standoff needs 3.0 mm). Exception: at MH1 the chassis trace on the left edge passes 2.6 mm from the centre, so a screw head there sits over that trace (under solder mask). It is the chassis net, so contact would do no harm.
 - No traces were moved. The ground fill was refilled around the holes.
+
+### Pre-order checks: inductor, stock, OLED (2026-12-07)
+
+- **3.3 V regulator inductor (L3, Sunlord SWPA4030S2R2MT) footprint: fine, no change.** Sunlord's SWPA series datasheet (revision 2016/09/05) gives the part's two terminals as 0.95 mm wide with a 2.1 mm gap, and recommends pads 1.1 × 3.7 mm with a 1.9 mm gap. The board's pads (from a Murata LQH44 footprint) are 1.5 × 4.0 mm with a 2.1 mm gap. They cover the full terminal and extend 0.55 mm beyond the part on each side, which gives a normal solder fillet. The inner pad edges are 0.1 mm further out than Sunlord's. The meaning of the datasheet's letters was worked out from the numbers (terminal + gap + terminal = 4.0 mm body), since the drawing itself could not be read.
+  - The inductor's 3D model is 1.65 mm high; the real part is up to 3.0 mm. Picture only.
+- **JLCPCB stock: all 56 part numbers in stock** (looked up 2026-12-07, against the quantity for five boards). 29 are Basic parts, 27 are Extended (JLCPCB charges a set-up fee per Extended part type). Lowest stock, to look at again on the day of ordering:
+
+  | Part | Needed for 5 boards | In stock |
+  | --- | --- | --- |
+  | DP9700-5V PoE module (C5380091) | 5 | 128 |
+  | Neutrik NC5FAH XLR (C368501) | 25 | 249 |
+  | LPJG0926HENL RJ45 jack (C22457393) | 5 | 1,033 |
+  | AOTA-B201610S3R3-101-T inductor (C42411119) | 5 | 1,551 |
+  | 24AA02E48T MAC EEPROM (C38987) | 5 | 2,466 |
+- **OLED pin order: matches the spec.** The 4-pin socket (H2) is GND, 3.3 V, SCL, SDA, read from the board's nets, and the silkscreen labels sit on the right pins. The Qwiic connector (CN1) is GND, 3.3 V, SDA, SCL, the Qwiic standard. The spec's reference module (Soldered 333099) has Qwiic connectors and address 0x3C, so it plugs into CN1 with a standard cable. For a generic module on the 4-pin socket, check its printed pin order first: some have VCC and GND swapped, and plugging one of those in would reverse its supply.

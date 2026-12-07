@@ -1,0 +1,10 @@
+import has_designator_prefix
+import has_part_removed
+import is_atomic_part
+
+component MountingHole_M3:
+    """Non-plated 3.2 mm hole for an M3 screw. Nothing is fitted (not in the BOM)."""
+
+    trait is_atomic_part<manufacturer="none", partnumber="MountingHole_M3", footprint="MountingHole_3.2mm_M3.kicad_mod", symbol="MountingHole.kicad_sym">
+    trait has_part_removed
+    trait has_designator_prefix<prefix="MH">

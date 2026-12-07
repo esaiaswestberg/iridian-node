@@ -511,4 +511,11 @@
 		(options "")
 		(descr "atopile: part lib: JST_SM04B_SRSS_TB_LF__SN")
 	)
+	(lib
+		(name "MountingHole_M3")
+		(type "KiCad")
+		(uri "${KIPRJMOD}/../../parts/MountingHole_M3")
+		(options "")
+		(descr "atopile: part lib: MountingHole_M3")
+	)
 )

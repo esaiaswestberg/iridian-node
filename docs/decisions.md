@@ -245,3 +245,20 @@ In KiCad's 3D view several connectors sat beside or below their pads. Each model
 
 - `IRIDIAN NODE` (now 1.3 mm high) and `v0.2` moved from the middle of the board to the free corner above and right of the USB-C connector.
 - A logo was added above them: an `IN` monogram (the letters I and N as one bold mark, the N with pointed corners reaching past the letter height), 7.7 mm wide, 7.0 mm letter height and 11.2 mm over the points, with 1.2 mm strokes. It is drawn directly on the front silkscreen as two filled shapes. It sits over one trace and no pads. (A five-blade iris was tried first and dropped.)
+
+### Mounting holes (2026-12-07)
+
+- **Four M3 mounting holes added** for a future enclosure (the enclosure itself is not designed yet). New part `parts/MountingHole_M3`: a 3.2 mm non-plated hole with no copper, not connected to ground or chassis, not in the BOM. Instantiated as `mount[0..3]` in `main.ato` (MH1 to MH4).
+- **Positions** (hole centres, measured from the board's front-left corner; front = XLR edge):
+
+  | Hole | x (mm) | y (mm) |
+  | --- | --- | --- |
+  | MH1 front left | 4.0 | 23.5 |
+  | MH2 front right | 121.0 | 23.5 |
+  | MH3 back left | 4.0 | 79.0 |
+  | MH4 back right | 121.0 | 79.0 |
+
+  They form a 117.0 × 55.5 mm rectangle, 4 mm in from the side edges.
+- The holes are not in the corners themselves: the XLR bodies fill the front corners, and the mode switch and the USB-C area fill the back ones. The front pair sits just behind the XLR row, the back pair 11 mm in from the back edge.
+- Each hole has 3.2 mm or more of clear board around its centre (a 6 mm screw head or standoff needs 3.0 mm). Exception: at MH1 the chassis trace on the left edge passes 2.6 mm from the centre, so a screw head there sits over that trace (under solder mask). It is the chassis net, so contact would do no harm.
+- No traces were moved. The ground fill was refilled around the holes.

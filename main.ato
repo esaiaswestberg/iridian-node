@@ -19,6 +19,7 @@ from "mcu.ato" import Mcu
 from "ethernet.ato" import EthernetW5500
 from "dmx_port.ato" import DmxPort
 from "ui.ato" import FrontPanel
+from "parts/MountingHole_M3/MountingHole_M3.ato" import MountingHole_M3
 
 module App:
     power = new Power
@@ -97,3 +98,7 @@ module App:
     ui.led[3].ctrl ~ mcu.ic.GPIO29
     ui.led[4].ctrl ~ mcu.ic.GPIO30
     ui.mode ~ mcu.ic.GPIO31
+
+    # --- Mounting holes: four non-plated M3 holes for a future enclosure ----
+    # No copper, not connected to anything. Positions are set in the layout.
+    mount = new MountingHole_M3[4]

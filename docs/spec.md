@@ -25,7 +25,7 @@ Version 1 is a bare, assembled PCB for our own use. It is designed so it can be 
 | Power | USB-C (1.5 A) in either mode, or PoE in Ethernet mode | PoE: IEEE 802.3af, 13 W class |
 | Front panel | One status LED per port, 0.96 inch OLED display | OLED shows mode, IP address and universe mapping. The OLED is a plug-in module, on a Qwiic cable or a 4-pin socket |
 | Firmware updates | Over USB from our software, and over the network | The chip's BOOTSEL drag-and-drop mode stays as a recovery fallback |
-| Form factor | Bare PCB for v1 | About 125 × 90 mm: XLRs, OLED and LEDs on the front edge; USB-C and RJ45 on the back |
+| Form factor | Bare PCB for v1 | About 125 × 90 mm: XLRs on the front edge, USB-C and RJ45 on the back. The status LEDs sit in a row about 43 mm behind the front edge and the OLED plugs in on a socket or cable, so neither is on the edge in v1 |
 | Manufacturing | JLCPCB, fully assembled | Parts chosen from JLCPCB stock. Only the OLED module is bought and plugged in separately |
 
 ## Proposed architecture
@@ -125,7 +125,7 @@ With RDM the controller end of the line is terminated too, so the load is close 
 
 - **USB power:** the board needs a USB-C source that offers 1.5 A. Firmware reads the advertised current and warns on the OLED and in our software when only 0.5 A is offered.
 - **Ethernet power:** Ethernet mode runs from PoE or from USB-C. With both connected, the board runs from PoE.
-- **Layout:** about 125 × 90 mm. Five [Neutrik NC5FAH](https://neutrik.com/product/nc5fah) XLRs sit at 23 mm centres on the front edge with the OLED and LEDs; USB-C and RJ45 go on the back. The NC5FAH is used because JLCPCB does not list its successor, the NC5FAH1; check that the two share a footprint before a later switch. The PoE module takes 56 × 19 mm of board, so the 125 × 90 mm outline is to be confirmed in layout.
+- **Layout:** about 125 × 90 mm. Five [Neutrik NC5FAH](https://neutrik.com/product/nc5fah) XLRs sit at 23 mm centres on the front edge; USB-C and RJ45 go on the back. The status LEDs are in a row behind the port circuits (about 43 mm from the front edge), and the OLED is a plug-in module on its socket or on a Qwiic cable. An enclosure would need light pipes or a window for the LEDs and would carry the OLED in its front panel. The NC5FAH is used because JLCPCB does not list its successor, the NC5FAH1; check that the two share a footprint before a later switch. The PoE module takes 56 × 19 mm of board, so the 125 × 90 mm outline is to be confirmed in layout.
 - **OLED:** 0.96 inch SSD1306 module at I²C address 0x3C, on the Qwiic connector (keyed, 3.3 V) or the 4-pin socket. For the socket, check the module's pin order (GND, VCC, SCL, SDA) first; some swap GND and VCC. Fit one display only.
 - **Default universes:** Art-Net 0–4 and sACN 1–5, changeable from our software and the web page.
 - **Merging:** single source per port in v1. HTP/LTP merging of two sources can come later as a firmware update.

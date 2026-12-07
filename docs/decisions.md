@@ -277,3 +277,9 @@ In KiCad's 3D view several connectors sat beside or below their pads. Each model
   | AOTA-B201610S3R3-101-T inductor (C42411119) | 5 | 1,551 |
   | 24AA02E48T MAC EEPROM (C38987) | 5 | 2,466 |
 - **OLED pin order: matches the spec.** The 4-pin socket (H2) is GND, 3.3 V, SCL, SDA, read from the board's nets, and the silkscreen labels sit on the right pins. The Qwiic connector (CN1) is GND, 3.3 V, SDA, SCL, the Qwiic standard. The spec's reference module (Soldered 333099) has Qwiic connectors and address 0x3C, so it plugs into CN1 with a standard cable. For a generic module on the 4-pin socket, check its printed pin order first: some have VCC and GND swapped, and plugging one of those in would reverse its supply.
+
+### LED and OLED position accepted for v1 (2026-12-07)
+
+- **Change to the spec:** the spec put the OLED and the five status LEDs on the front edge with the XLRs. On the board the LEDs are in a row about 43 mm behind the front edge and the OLED is a plug-in module (4-pin socket about 47 mm back, or a Qwiic cable).
+- **Why:** the XLR bodies and each port's isolated circuit fill the front of the board; there is 1 mm of air between XLR bodies. Edge LEDs would need right-angle parts or a wider board.
+- **Decision:** accepted for v1, which is a bare board. The spec is updated. With an enclosure, the LEDs need light pipes or a window and the OLED goes in the front panel on its cable.

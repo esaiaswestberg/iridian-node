@@ -39,7 +39,7 @@ module Mcu:
 
     Interfaces:
     - power_3v3: 3.3 V supply (the 1.1 V core rail is made on board)
-    - usb_dp / usb_dm: connect directly to the USB-C connector's D+/D-
+    - usb_d_p / usb_d_n: connect directly to the USB-C connector's D+/D-
       (after the ESD diodes). Nothing else may sit on these nets.
     - cc1_sense / cc2_sense: USB-C CC voltages on ADC0 / ADC1 (GPIO40/41;
       on the RP2350B only GPIO40-47 are ADC-capable)
@@ -47,8 +47,8 @@ module Mcu:
     """
 
     power_3v3 = new ElectricPower
-    signal usb_dp
-    signal usb_dm
+    signal usb_d_p
+    signal usb_d_n
     signal cc1_sense
     signal cc2_sense
 
@@ -178,12 +178,20 @@ module Mcu:
     r_usb_dp = new Resistor
     r_usb_dp.resistance = 27ohm +/- 1%
     r_usb_dp.lcsc_id = "C25100"
-    usb_dp ~> r_usb_dp ~> ic.USB_DP
+    usb_d_p ~> r_usb_dp ~> ic.USB_DP
 
     r_usb_dm = new Resistor
     r_usb_dm.resistance = 27ohm +/- 1%
     r_usb_dm.lcsc_id = "C25100"
-    usb_dm ~> r_usb_dm ~> ic.USB_DM
+    usb_d_n ~> r_usb_dm ~> ic.USB_DM
+    # Pair-friendly net names for the short stretch between the 27 R
+    # resistors and the chip
+    signal usb_mcu_p ~ ic.USB_DP
+    signal usb_mcu_n ~ ic.USB_DM
+    usb_mcu_p.override_net_name = "USB_MCU_P"
+    usb_mcu_n.override_net_name = "USB_MCU_N"
+    usb_d_p.override_net_name = "USB_D_P"
+    usb_d_n.override_net_name = "USB_D_N"
 
     # --- USB-C current advertisement: CC1 -> ADC0, CC2 -> ADC1 ------------
     cc1_sense ~ ic.GPIO40_ADC0
@@ -201,6 +209,6 @@ module Mcu:
     tp_gnd = new TestPad_1mm5
     tp_gnd.contact ~ gnd
     tp_usb_dp = new TestPad_1mm5
-    tp_usb_dp.contact ~ usb_dp
+    tp_usb_dp.contact ~ usb_d_p
     tp_usb_dm = new TestPad_1mm5
-    tp_usb_dm.contact ~ usb_dm
+    tp_usb_dm.contact ~ usb_d_n

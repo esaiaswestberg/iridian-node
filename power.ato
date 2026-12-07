@@ -297,7 +297,7 @@ module Power:
     """
     Complete power subsystem. Interfaces for the rest of the board:
 
-    - usb_dp / usb_dm: USB data, straight from the connector (ESD only)
+    - usb_d_p / usb_d_n: USB data, straight from the connector (ESD only)
     - cc1_sense / cc2_sense: CC voltages for two RP2350 ADC inputs
     - poe_va1 / poe_va2 / poe_vb1 / poe_vb2: raw PoE connections from the
       RJ45 jack (data-pair centre taps and spare pairs)
@@ -306,8 +306,8 @@ module Power:
     - poe_active: high when PoE powers the board, low on USB
     """
 
-    signal usb_dp
-    signal usb_dm
+    signal usb_d_p
+    signal usb_d_n
     signal cc1_sense
     signal cc2_sense
     signal poe_va1
@@ -323,8 +323,8 @@ module Power:
     mux = new PowerMux
     buck = new Buck3V3
 
-    usb.dp ~ usb_dp
-    usb.dm ~ usb_dm
+    usb.dp ~ usb_d_p
+    usb.dm ~ usb_d_n
     usb.cc1_sense ~ cc1_sense
     usb.cc2_sense ~ cc2_sense
 

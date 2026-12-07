@@ -32,8 +32,8 @@ module App:
 
     # USB data: straight from the connector (ESD diodes only) to the
     # RP2350. Never route these through the mode switch.
-    power.usb_dp ~ mcu.usb_dp
-    power.usb_dm ~ mcu.usb_dm
+    power.usb_d_p ~ mcu.usb_d_p
+    power.usb_d_n ~ mcu.usb_d_n
 
     # USB-C current advertisement to the ADC
     power.cc1_sense ~ mcu.cc1_sense

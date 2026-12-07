@@ -160,6 +160,15 @@ module EthernetW5500:
     signal tx_n ~ ic.TXN
     signal rx_p ~ ic.RXP
     signal rx_n ~ ic.RXN
+    # Net names ending in _p / _n so KiCad treats each as a differential pair
+    signal rxj_p ~ jack.TD2pos
+    signal rxj_n ~ jack.TD2neg
+    rx_p.override_net_name = "ETH_RX_P"
+    rx_n.override_net_name = "ETH_RX_N"
+    rxj_p.override_net_name = "ETH_RXJ_P"
+    rxj_n.override_net_name = "ETH_RXJ_N"
+    tx_p.override_net_name = "ETH_TX_P"
+    tx_n.override_net_name = "ETH_TX_N"
     signal ct_bias
 
     # Transmit pair: direct to the jack, 49.9 R pull-ups to 3.3 VA

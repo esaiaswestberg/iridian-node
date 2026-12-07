@@ -183,9 +183,23 @@ Layers and rules:
 
 Still weak, to improve by hand or accept for the first board:
 
-- **USB data pair:** 70 mm and 94 mm, not routed side by side, 2 and 4 vias. Likely fine at full speed (12 Mbit/s), but it should be a matched pair.
+- **USB data pair:** 70 mm and 94 mm, not routed side by side, 2 and 4 vias. Likely fine at full speed (12 Mbit/s), but it should be a matched pair. (Re-routed since, see "Pair clean-up" below.)
 - **Ethernet pairs:** 15 to 23 mm each, 1 to 3 vias, not routed as matched pairs.
 - **Crystal traces:** RP2350B about 10 mm each without vias; W5500 14 mm and 22 mm, one with 2 vias. Shorter would be better.
 - The chassis trace on the left edge has a short unused tail (KiCad "dangling track" warning). Harmless.
 - Silkscreen is not tidied (text overlaps pads and other text).
 - The autorouter had usage analytics on by default; it was switched off in its settings file after the first three runs.
+
+### Pair clean-up (2026-12-07)
+
+Net names: KiCad only treats two nets as a differential pair when their names end in `_P` / `_N` (upper case). The pair nets are now named `USB_D_P/N` (connector to the 27 Ω resistors), `USB_MCU_P/N` (resistors to the chip), `ETH_TX_P/N`, `ETH_RX_P/N` (chip side of the 6.8 nF capacitors) and `ETH_RXJ_P/N` (jack side). In the code the USB signals are `usb_d_p` / `usb_d_n`, and the names are set with `override_net_name` in `mcu.ato` and `ethernet.ato`. Names only; the circuit is unchanged.
+
+USB data pair, re-routed:
+
+- The long run from the test pads at the USB-C connector to the 27 Ω resistors is now one side-by-side pair on the bottom layer (0.2 mm tracks, 0.25 mm gap), about 31 mm coupled, passing east of the PoE module's output pins.
+- Long-run lengths: D− 38 mm, D+ 46 mm. The 8 mm difference is where the pair splits to reach the two resistors, which sit 6.5 mm apart. At full speed (12 Mbit/s) this is far inside the limit.
+- Not changed: the short connections around the USB-C connector (joining the two D+ pins and the two D− pins, ESD diode, test pads). The link to the second D+ pin loops around the connector (about 25 mm). Harmless at full speed; a tidier link needs the connector area re-placed.
+
+Tried and left as it was:
+
+- **Ethernet pairs and W5500 crystal.** KiCad's interactive pair router could only snake the transmit pair around the parts and traces packed between the W5500 and the jack. A clean pair there needs those parts (pull-ups, series capacitors, terminations) re-placed first. The autorouted traces (15 to 23 mm) stay. At 100 Mbit/s this is acceptable for a first board.

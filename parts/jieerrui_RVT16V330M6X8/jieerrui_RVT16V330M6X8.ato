@@ -1,0 +1,17 @@
+import has_designator_prefix
+import has_part_picked
+import is_atomic_part
+import is_auto_generated
+
+component jieerrui_RVT16V330M6X8_package:
+    # This trait marks this file as auto-generated
+    # If you want to manually change it, remove the trait
+    trait is_auto_generated<system="ato_part", source="easyeda:C47023104", date="2026-12-07T11:31:57.579869+00:00", checksum="73c84d34be45e0e9ec7044d1b52c5e0b3745bce1fdb6fc8a6a5aa116cd26a797">
+
+    trait is_atomic_part<manufacturer="jieerrui", partnumber="RVT16V330M6X8", footprint="CAP-SMD_BD6.3-L6.6-W6.6-LS7.2-FD_3.kicad_mod", symbol="RVT16V330M6X8.kicad_sym", model="CAP-SMD_BD6.3-L6.6-W6.6-LS7.2-FD_3.step">
+    trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C47023104", manufacturer="jieerrui", partno="RVT16V330M6X8">
+    trait has_designator_prefix<prefix="C">
+
+    # pins
+    pin 1
+    pin 2

@@ -1,0 +1,206 @@
+"""
+Iridian Node processor: RP2350B (QFN-80, 48 GPIOs) with 16 MB QSPI flash.
+
+Follows Raspberry Pi's "Hardware design with RP2350" (release 3,
+August 2026) minimal design for the RP2350B: same core-regulator parts, crystal circuit,
+USB series resistors and BOOTSEL circuit.
+"""
+
+import Capacitor
+import ElectricPower
+import Resistor
+
+from "parts/Raspberry_Pi_RP2350B/Raspberry_Pi_RP2350B.ato" import Raspberry_Pi_RP2350B_package
+from "parts/Winbond_Elec_W25Q128JVSIQ/Winbond_Elec_W25Q128JVSIQ.ato" import Winbond_Elec_W25Q128JVSIQ_package
+from "parts/Abracon_LLC_ABM8_272_T3/Abracon_LLC_ABM8_272_T3.ato" import Abracon_LLC_ABM8_272_T3_package
+from "parts/Abracon_LLC_AOTA_B201610S3R3_101_T/Abracon_LLC_AOTA_B201610S3R3_101_T.ato" import Abracon_LLC_AOTA_B201610S3R3_101_T_package
+from "parts/XKB_Connection_TS_1187A_B_A_B/XKB_Connection_TS_1187A_B_A_B.ato" import XKB_Connection_TS_1187A_B_A_B_package
+from "parts/BOOMELE_2_54_1_3P/BOOMELE_2_54_1_3P.ato" import BOOMELE_2_54_1_3P_package
+from "parts/TestPad_1mm5/TestPad_1mm5.ato" import TestPad_1mm5
+
+# Passives are pinned to JLCPCB part numbers with lcsc_id (see power.ato).
+#   C1525  100 nF 0402 16 V X7R      C23733 4.7 uF 0402 10 V X5R
+#   C1548  15 pF 0402 C0G            C11702 1 k / C25744 10 k / C25105 33 R, 0402 1 %
+#   C25100 27 R 0402 1 % (not Basic)
+
+
+module Decoupling100n:
+    """One 100 nF decoupling capacitor, placed at a supply pin."""
+    power = new ElectricPower
+    c = new Capacitor
+    c.capacitance = 100nF +/- 10%
+    c.lcsc_id = "C1525"
+    power.hv ~> c ~> power.lv
+
+
+module Mcu:
+    """
+    RP2350B + W25Q128JV flash + 12 MHz crystal + USB + buttons + SWD.
+
+    Interfaces:
+    - power_3v3: 3.3 V supply (the 1.1 V core rail is made on board)
+    - usb_dp / usb_dm: connect directly to the USB-C connector's D+/D-
+      (after the ESD diodes). Nothing else may sit on these nets.
+    - cc1_sense / cc2_sense: USB-C CC voltages on ADC0 / ADC1 (GPIO40/41;
+      on the RP2350B only GPIO40-47 are ADC-capable)
+    - ic.GPIOx: all other GPIOs, for the modules still to come
+    """
+
+    power_3v3 = new ElectricPower
+    signal usb_dp
+    signal usb_dm
+    signal cc1_sense
+    signal cc2_sense
+
+    signal gnd ~ power_3v3.lv
+    signal dvdd
+
+    ic = new Raspberry_Pi_RP2350B_package
+    ic.GND ~ gnd
+
+    # --- 3.3 V supplies -------------------------------------------------
+    ic.IOVDD ~ power_3v3.hv
+    ic.QSPI_IOVDD ~ power_3v3.hv
+    ic.USB_OTP_VDD ~ power_3v3.hv
+    ic.ADC_AVDD ~ power_3v3.hv
+
+    # 100 nF per supply pin: 8 x IOVDD, QSPI_IOVDD, USB_OTP_VDD, ADC_AVDD
+    dec_3v3 = new Decoupling100n[11]
+    for d in dec_3v3:
+        d.power ~ power_3v3
+
+    # --- Core regulator (1.1 V DVDD), per the hardware design guide ------
+    # C6: 4.7 uF on VREG_VIN, right at the pin
+    ic.VREG_VIN ~ power_3v3.hv
+    c_vreg_in = new Capacitor
+    c_vreg_in.capacitance = 4.7uF +/- 20%
+    c_vreg_in.lcsc_id = "C23733"
+    ic.VREG_VIN ~> c_vreg_in ~> ic.VREG_PGND
+    ic.VREG_PGND ~ gnd
+
+    # R3 + C9: 33 R / 4.7 uF filter for the noise-sensitive VREG_AVDD
+    r_vreg_avdd = new Resistor
+    r_vreg_avdd.resistance = 33ohm +/- 1%
+    r_vreg_avdd.lcsc_id = "C25105"
+    power_3v3.hv ~> r_vreg_avdd ~> ic.VREG_AVDD
+    c_vreg_avdd = new Capacitor
+    c_vreg_avdd.capacitance = 4.7uF +/- 20%
+    c_vreg_avdd.lcsc_id = "C23733"
+    ic.VREG_AVDD ~> c_vreg_avdd ~> gnd
+
+    # L1: the polarity-marked 3.3 uH inductor Raspberry Pi specifies.
+    # Its orientation matters. Raspberry Pi's layout (hardware guide,
+    # figure 4) puts the dot end on +1V1 and the other end on VREG_LX.
+    # In this footprint the dot is at pad 2, so pad 2 goes to DVDD.
+    # Copy the reference placement, and check the rotation in JLCPCB's
+    # placement preview before ordering.
+    l_vreg = new Abracon_LLC_AOTA_B201610S3R3_101_T_package
+    ic.VREG_LX ~ l_vreg.1
+    l_vreg.2 ~ dvdd
+
+    # C7: 4.7 uF regulator output capacitor
+    c_vreg_out = new Capacitor
+    c_vreg_out.capacitance = 4.7uF +/- 20%
+    c_vreg_out.lcsc_id = "C23733"
+    dvdd ~> c_vreg_out ~> ic.VREG_PGND
+
+    ic.VREG_FB ~ dvdd
+    ic.DVDD ~ dvdd
+
+    # 100 nF per DVDD pin (3 pins)
+    power_core = new ElectricPower
+    power_core.hv ~ dvdd
+    power_core.lv ~ gnd
+    dec_dvdd = new Decoupling100n[3]
+    for d in dec_dvdd:
+        d.power ~ power_core
+
+    # --- 12 MHz crystal: ABM8-272-T3, 2 x 15 pF, 1 k in series with XOUT --
+    xtal = new Abracon_LLC_ABM8_272_T3_package
+    xtal.GND ~ gnd
+    ic.XIN ~ xtal.1
+    r_xout = new Resistor
+    r_xout.resistance = 1kohm +/- 1%
+    r_xout.lcsc_id = "C11702"
+    ic.XOUT ~> r_xout ~> xtal.3
+
+    c_xin = new Capacitor
+    c_xin.capacitance = 15pF +/- 5%
+    c_xin.lcsc_id = "C1548"
+    xtal.1 ~> c_xin ~> gnd
+
+    c_xout = new Capacitor
+    c_xout.capacitance = 15pF +/- 5%
+    c_xout.lcsc_id = "C1548"
+    xtal.3 ~> c_xout ~> gnd
+
+    # --- 16 MB QSPI flash -------------------------------------------------
+    flash = new Winbond_Elec_W25Q128JVSIQ_package
+    flash.VCC ~ power_3v3.hv
+    flash.GND ~ gnd
+    flash.nCS ~ ic.QSPI_SS
+    flash.CLK ~ ic.QSPI_SCLK
+    flash.DI ~ ic.QSPI_SD0
+    flash.DO ~ ic.QSPI_SD1
+    flash.IO2 ~ ic.QSPI_SD2
+    flash.IO3 ~ ic.QSPI_SD3
+
+    dec_flash = new Decoupling100n
+    dec_flash.power ~ power_3v3
+
+    # Pull-up on chip select (R1 in the guide; fitted here so any
+    # W25Q128-compatible flash powers up deselected)
+    r_qspi_ss = new Resistor
+    r_qspi_ss.resistance = 10kohm +/- 1%
+    r_qspi_ss.lcsc_id = "C25744"
+    power_3v3.hv ~> r_qspi_ss ~> ic.QSPI_SS
+
+    # --- BOOTSEL: hold while resetting to force USB boot mode -------------
+    # 1 k in series so the RP2350 can still drive QSPI_SS if the button
+    # is held after boot. The switch contacts are on diagonal pads 1 and 4.
+    sw_bootsel = new XKB_Connection_TS_1187A_B_A_B_package
+    r_bootsel = new Resistor
+    r_bootsel.resistance = 1kohm +/- 1%
+    r_bootsel.lcsc_id = "C11702"
+    ic.QSPI_SS ~> r_bootsel ~> sw_bootsel.A
+    sw_bootsel.D ~ gnd
+
+    # --- RESET: RUN pin to ground ----------------------------------------
+    sw_reset = new XKB_Connection_TS_1187A_B_A_B_package
+    ic.RUN ~ sw_reset.A
+    sw_reset.D ~ gnd
+    r_run = new Resistor
+    r_run.resistance = 10kohm +/- 1%
+    r_run.lcsc_id = "C25744"
+    power_3v3.hv ~> r_run ~> ic.RUN
+
+    # --- USB: 27 R series termination, placed at the chip -----------------
+    r_usb_dp = new Resistor
+    r_usb_dp.resistance = 27ohm +/- 1%
+    r_usb_dp.lcsc_id = "C25100"
+    usb_dp ~> r_usb_dp ~> ic.USB_DP
+
+    r_usb_dm = new Resistor
+    r_usb_dm.resistance = 27ohm +/- 1%
+    r_usb_dm.lcsc_id = "C25100"
+    usb_dm ~> r_usb_dm ~> ic.USB_DM
+
+    # --- USB-C current advertisement: CC1 -> ADC0, CC2 -> ADC1 ------------
+    cc1_sense ~ ic.GPIO40_ADC0
+    cc2_sense ~ ic.GPIO41_ADC1
+
+    # --- SWD header: SWCLK, GND, SWDIO (Raspberry Pi Debug Probe order) ---
+    swd = new BOOMELE_2_54_1_3P_package
+    swd.1 ~ ic.SWCLK
+    swd.2 ~ gnd
+    swd.3 ~ ic.SWDIO
+
+    # --- Test pads for incoming inspection --------------------------------
+    tp_3v3 = new TestPad_1mm5
+    tp_3v3.contact ~ power_3v3.hv
+    tp_gnd = new TestPad_1mm5
+    tp_gnd.contact ~ gnd
+    tp_usb_dp = new TestPad_1mm5
+    tp_usb_dp.contact ~ usb_dp
+    tp_usb_dm = new TestPad_1mm5
+    tp_usb_dm.contact ~ usb_dm

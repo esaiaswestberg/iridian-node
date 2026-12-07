@@ -1,0 +1,112 @@
+(footprint "Abracon_LLC_AOTA_B201610S3R3_101_T:IND-SMD_L2.0-W1.6_AOTA-B201610S3R3-101-T"
+	(version 20241229)
+	(generator "faebryk_convert")
+	(generator_version "v5")
+	(layer "F.Cu")
+	(tedit "5DC5F6A4")
+	(uuid "4b153bb2-71de-479e-8d8c-7d270ccf62ed")
+	(property "Reference" "REF**"
+		(at 0 -4)
+		(layer "F.SilkS")
+		(uuid "3e7e3961-f10c-40c0-9f46-311f650e602b")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "IND-SMD_L2.0-W1.6_AOTA-B201610S3R3-101-T"
+		(at 0 4)
+		(layer "F.Fab")
+		(uuid "ef01438e-cbb9-40e6-9714-16b6db0b3340")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(fp_circle
+		(center -1 0.8)
+		(end -0.97 0.8)
+		(stroke
+			(width 0.06)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(locked no)
+		(uuid "b490a0a5-741c-4767-a8ea-20a83707195d")
+	)
+	(fp_circle
+		(center 0.9 -1.1)
+		(end 1.03 -1.1)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(locked no)
+		(uuid "733d4fdb-e606-44d5-a074-7f98c71af43a")
+	)
+	(fp_circle
+		(center 1 -0.5)
+		(end 1.13 -0.5)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "Cmts.User")
+		(locked no)
+		(uuid "2b86c9a0-c479-4bd1-ac69-59ee6fd76291")
+	)
+	(fp_line
+		(start -0.27 0.8)
+		(end 0.27 0.8)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(layers "F.SilkS")
+		(locked no)
+		(uuid "4905eb23-82f5-4e48-8db6-f4303fedaa14")
+	)
+	(fp_line
+		(start -0.27 -0.8)
+		(end 0.27 -0.8)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(layers "F.SilkS")
+		(locked no)
+		(uuid "5c1a4d80-4ebd-43a9-a1b9-44fb17fdd9f6")
+	)
+	(pad "2" smd rect
+		(at 1 0 0)
+		(size 1 1.6)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(uuid "4549b3f7-5542-42be-b280-f331b33dded0")
+	)
+	(pad "1" smd rect
+		(at -1 0 0)
+		(size 1 1.6)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(uuid "238cffa2-7729-4ac2-be51-f56d3eb8419d")
+	)
+	(model "${KIPRJMOD}/../../parts/Abracon_LLC_AOTA_B201610S3R3_101_T/IND-SMD_L2.0-W1.6_AOTA-B201610S3R3-101-T.STEP"
+		(offset
+			(xyz 0 0 -0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+	(embedded_fonts no)
+)

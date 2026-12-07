@@ -1,0 +1,183 @@
+(footprint "Winbond_Elec_W25Q128JVSIQ:SOIC-8_L5.3-W5.3-P1.27-LS8.0-BL"
+	(version 20241229)
+	(generator "faebryk_convert")
+	(generator_version "v5")
+	(layer "F.Cu")
+	(tedit "5DC5F6A4")
+	(uuid "42eedc13-66de-4319-87e4-5f17b3cb8809")
+	(property "Reference" "REF**"
+		(at 0 -7.53)
+		(layer "F.SilkS")
+		(uuid "2c18c888-13b9-4ec4-a89e-55095617675d")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "SOIC-8_L5.3-W5.3-P1.27-LS8.0-BL"
+		(at 0 7.53)
+		(layer "F.Fab")
+		(uuid "b88db590-d3f3-405f-8d1a-8e32752a13b7")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(fp_circle
+		(center -1.91 1.42)
+		(end -1.76 1.42)
+		(stroke
+			(width 0.3)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(locked no)
+		(uuid "33d39b48-b10e-4219-98c2-7ddc7fb1d44b")
+	)
+	(fp_circle
+		(center -2.67 3.53)
+		(end -2.52 3.53)
+		(stroke
+			(width 0.3)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(locked no)
+		(uuid "d0067f0a-d07a-470c-afc6-e1e2319ba25c")
+	)
+	(fp_circle
+		(center -1.91 4.35)
+		(end -1.76 4.35)
+		(stroke
+			(width 0.3)
+			(type solid)
+		)
+		(layer "Cmts.User")
+		(locked no)
+		(uuid "0d48d61b-1f12-4a79-a547-b49a0ddbcbea")
+	)
+	(fp_circle
+		(center -2.59 3.92)
+		(end -2.56 3.92)
+		(stroke
+			(width 0.06)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(locked no)
+		(uuid "b1aab3e2-bcb7-4416-a0a2-cd41abde73cf")
+	)
+	(fp_line
+		(start -2.64 2.18)
+		(end -2.64 -2.18)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(layers "F.SilkS")
+		(locked no)
+		(uuid "841661cd-3eec-41b6-a176-ec211d1820ea")
+	)
+	(fp_line
+		(start -2.64 -2.18)
+		(end 2.64 -2.18)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(layers "F.SilkS")
+		(locked no)
+		(uuid "494c22ec-3ec7-4036-bcd9-c22074e6e97e")
+	)
+	(fp_line
+		(start 2.64 -2.18)
+		(end 2.64 2.18)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(layers "F.SilkS")
+		(locked no)
+		(uuid "3c272ce2-fc0b-4740-a252-244f3f1f17fc")
+	)
+	(fp_line
+		(start 2.64 2.18)
+		(end -2.64 2.18)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(layers "F.SilkS")
+		(locked no)
+		(uuid "9228a3c9-ecc8-4dbc-9bc3-91b0a1d0c0b1")
+	)
+	(pad "1" smd oval
+		(at -1.91 3.53 0)
+		(size 0.63 2.25)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(uuid "c09b1065-4c2d-43e2-a10b-6d550fce44d9")
+	)
+	(pad "2" smd oval
+		(at -0.63 3.53 0)
+		(size 0.63 2.25)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(uuid "46ba37a9-23ef-45d9-800d-c775851f6be9")
+	)
+	(pad "3" smd oval
+		(at 0.63 3.53 0)
+		(size 0.63 2.25)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(uuid "cff09090-8aa7-40e7-87e6-513da94a37ec")
+	)
+	(pad "4" smd oval
+		(at 1.9 3.53 0)
+		(size 0.63 2.25)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(uuid "7682775f-381d-4898-b460-bffb1eba2196")
+	)
+	(pad "8" smd oval
+		(at -1.91 -3.53 0)
+		(size 0.63 2.25)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(uuid "91527e30-b536-44db-88a4-a9c61a1d84ca")
+	)
+	(pad "7" smd oval
+		(at -0.63 -3.53 0)
+		(size 0.63 2.25)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(uuid "9c0bf971-87b5-4540-8cf5-f4d763ad972b")
+	)
+	(pad "6" smd oval
+		(at 0.63 -3.53 0)
+		(size 0.63 2.25)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(uuid "37a6eb26-f395-4178-9f0e-5546f7d59452")
+	)
+	(pad "5" smd oval
+		(at 1.9 -3.53 0)
+		(size 0.63 2.25)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(uuid "082c4dd6-e29d-4a7e-bbcb-0522c033f7bc")
+	)
+	(model "${KIPRJMOD}/../../parts/Winbond_Elec_W25Q128JVSIQ/SOIC-8_L5.3-W5.3-H1.9-LS7.9-P1.27.step"
+		(offset
+			(xyz 0 0 -0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+	(embedded_fonts no)
+)

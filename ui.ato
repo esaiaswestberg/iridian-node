@@ -1,0 +1,94 @@
+"""
+Iridian Node front panel: five port status LEDs, OLED connectors, USB/Ethernet
+mode switch, and the I2C pull-ups shared with the MAC EEPROM.
+"""
+
+import ElectricPower
+import Resistor
+
+from "parts/Foshan_NationStar_Optoelectronics_NCD0603G1/Foshan_NationStar_Optoelectronics_NCD0603G1.ato" import Foshan_NationStar_Optoelectronics_NCD0603G1_package
+from "parts/BOOMELE_2_54_1_4P/BOOMELE_2_54_1_4P.ato" import BOOMELE_2_54_1_4P_package
+from "parts/SHOU_HAN_MSK12C02/SHOU_HAN_MSK12C02.ato" import SHOU_HAN_MSK12C02_package
+from "parts/JST_SM04B_SRSS_TB_LF__SN/JST_SM04B_SRSS_TB_LF__SN.ato" import JST_SM04B_SRSS_TB_LF__SN_package
+
+# Passives are pinned to JLCPCB part numbers with lcsc_id (see power.ato).
+#   C25104 330 R 0402   C25900 4.7 k 0402   C25744 10 k 0402
+
+
+module StatusLed:
+    """Green 0603 LED, lit when `ctrl` is high (about 1 mA from 3.3 V)."""
+    signal ctrl
+    signal gnd
+
+    led = new Foshan_NationStar_Optoelectronics_NCD0603G1_package
+    r = new Resistor
+    r.resistance = 330ohm +/- 1%
+    r.lcsc_id = "C25104"
+    ctrl ~> r ~> led.A
+    led.K ~ gnd
+
+
+module FrontPanel:
+    """
+    Interfaces:
+    - power_3v3
+    - led[0..4].ctrl: port status LEDs, active high
+    - sda / scl: I2C bus (OLED at 0x3C here, MAC EEPROM at 0x50 in ethernet.ato)
+    - mode: host link select, read at power-up.
+      Switch towards pin 1 = low, towards pin 3 = high (10 k pull-up).
+    """
+
+    power_3v3 = new ElectricPower
+    signal gnd ~ power_3v3.lv
+    signal sda
+    signal scl
+    signal mode
+
+    # --- Port status LEDs ---------------------------------------------------
+    led = new StatusLed[5]
+    for l in led:
+        l.gnd ~ gnd
+
+    # --- OLED: socket for a 0.96 inch SSD1306 I2C module -------------------
+    # Pin order GND, VCC, SCL, SDA (the common module pinout; some modules
+    # swap GND and VCC, so check the module before plugging it in).
+    oled = new BOOMELE_2_54_1_4P_package
+    oled.1 ~ gnd
+    oled.2 ~ power_3v3.hv
+    oled.3 ~ scl
+    oled.4 ~ sda
+
+    # --- OLED: Qwiic / STEMMA QT connector (JST-SH, 4 pin, 1 mm) -----------
+    # For a ready-made display on a ready-made cable, no soldering.
+    # Standard Qwiic pin order: 1 = GND, 2 = 3.3 V, 3 = SDA, 4 = SCL.
+    # Pins 5 and 6 are the mounting tabs. Fit a display on this connector
+    # or on the socket above, not both (same I2C address).
+    qwiic = new JST_SM04B_SRSS_TB_LF__SN_package
+    qwiic.1 ~ gnd
+    qwiic.2 ~ power_3v3.hv
+    qwiic.3 ~ sda
+    qwiic.4 ~ scl
+    qwiic.5 ~ gnd
+    qwiic.6 ~ gnd
+
+    # --- I2C pull-ups -------------------------------------------------------
+    r_sda = new Resistor
+    r_sda.resistance = 4.7kohm +/- 1%
+    r_sda.lcsc_id = "C25900"
+    power_3v3.hv ~> r_sda ~> sda
+
+    r_scl = new Resistor
+    r_scl.resistance = 4.7kohm +/- 1%
+    r_scl.lcsc_id = "C25900"
+    power_3v3.hv ~> r_scl ~> scl
+
+    # --- Mode slide switch (MSK12C02: 2 = common, 1 / 3 = throws, 4 = shell)
+    sw_mode = new SHOU_HAN_MSK12C02_package
+    sw_mode.2 ~ mode
+    sw_mode.1 ~ gnd
+    sw_mode.4 ~ gnd
+
+    r_mode = new Resistor
+    r_mode.resistance = 10kohm +/- 1%
+    r_mode.lcsc_id = "C25744"
+    power_3v3.hv ~> r_mode ~> mode

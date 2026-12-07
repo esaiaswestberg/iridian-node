@@ -1,0 +1,20 @@
+import has_designator_prefix
+import has_part_picked
+import is_atomic_part
+import is_auto_generated
+
+component Texas_Instruments_TLV62569DBVR_package:
+    # This trait marks this file as auto-generated
+    # If you want to manually change it, remove the trait
+    trait is_auto_generated<system="ato_part", source="easyeda:C141836", date="2026-12-07T10:11:16.691283+00:00", checksum="718fa5e919d7252c01498af57dac5443e8ab810c61556d327a28f13a79529204">
+
+    trait is_atomic_part<manufacturer="Texas Instruments", partnumber="TLV62569DBVR", footprint="SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR.kicad_mod", symbol="TLV62569DBVR.kicad_sym", model="SOT-23-5_L2.9-W1.6-H1.1-LS2.8-P0.95.step">
+    trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C141836", manufacturer="Texas Instruments", partno="TLV62569DBVR">
+    trait has_designator_prefix<prefix="U">
+
+    # pins
+    signal EN ~ pin 1
+    signal FB ~ pin 5
+    signal GND ~ pin 2
+    signal SW ~ pin 3
+    signal VIN ~ pin 4

@@ -1,0 +1,143 @@
+(footprint "SEMTECH_SM712_TCT:SOT-23-3_L3.0-W1.7-P0.95-LS2.9-BR"
+	(version 20241229)
+	(generator "faebryk_convert")
+	(generator_version "v5")
+	(layer "F.Cu")
+	(tedit "5DC5F6A4")
+	(uuid "9a0fc037-d26a-4eaf-9acd-b969f8424e22")
+	(property "Reference" "REF**"
+		(at 0 -4.95)
+		(layer "F.SilkS")
+		(uuid "d17873f0-4062-416d-ad3b-38acbe93f621")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "SOT-23-3_L3.0-W1.7-P0.95-LS2.9-BR"
+		(at 0 4.95)
+		(layer "F.Fab")
+		(uuid "a564b06a-c004-41de-bdbc-51f185bbeac1")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(fp_circle
+		(center 1.42 1.5)
+		(end 1.45 1.5)
+		(stroke
+			(width 0.06)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(locked no)
+		(uuid "e5f8993b-cc18-4e47-a3b0-3ec3a4dbf9de")
+	)
+	(fp_circle
+		(center 1.65 0.95)
+		(end 1.75 0.95)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(layer "Cmts.User")
+		(locked no)
+		(uuid "3feb766a-364e-4326-8439-0943da26969f")
+	)
+	(fp_line
+		(start 0.86 -1.53)
+		(end -0.86 -1.53)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(layers "F.SilkS")
+		(locked no)
+		(uuid "1d264d26-c847-4a52-a9c9-fefe0bb64fec")
+	)
+	(fp_line
+		(start -0.86 -1.53)
+		(end -0.86 -0.49)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(layers "F.SilkS")
+		(locked no)
+		(uuid "ae403c53-f12f-434a-bfd5-1f45d0ae12e4")
+	)
+	(fp_line
+		(start 0.86 1.53)
+		(end -0.86 1.53)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(layers "F.SilkS")
+		(locked no)
+		(uuid "51b9cd0c-d723-4344-82ff-4f67919e1c74")
+	)
+	(fp_line
+		(start -0.86 1.53)
+		(end -0.86 0.49)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(layers "F.SilkS")
+		(locked no)
+		(uuid "1bf3b69b-c2ff-4b11-a1f6-369d9f6931f0")
+	)
+	(fp_line
+		(start 0.86 -0.46)
+		(end 0.86 0.46)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(layers "F.SilkS")
+		(locked no)
+		(uuid "0d98aee4-8168-49e5-a65b-bae2847474a4")
+	)
+	(pad "1" smd rect
+		(at 1.1 0.95 0)
+		(size 1.04 0.53)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(uuid "56fc1fb2-426b-43e3-96b8-7d9c6eb50a4f")
+	)
+	(pad "2" smd rect
+		(at 1.1 -0.95 0)
+		(size 1.04 0.53)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(uuid "964e0e87-11e5-4cdd-9d29-18772bf62178")
+	)
+	(pad "3" smd rect
+		(at -1.1 0 0)
+		(size 1.04 0.53)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(uuid "35528771-1408-4be5-ac9c-52c172906cfa")
+	)
+	(model "${KIPRJMOD}/../../parts/SEMTECH_SM712_TCT/SOT-23-3L_L2.9-W1.6-H1.1-LS2.8-P0.95.step"
+		(offset
+			(xyz 0 0 -0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 270)
+		)
+	)
+	(embedded_fonts no)
+)

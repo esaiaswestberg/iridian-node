@@ -1,0 +1,12 @@
+import has_designator_prefix
+import has_part_removed
+import is_atomic_part
+
+component TestPad_1mm5:
+    """Bare 1.5 mm round copper test pad. Nothing is fitted (not in the BOM)."""
+
+    trait is_atomic_part<manufacturer="none", partnumber="TestPad_1mm5", footprint="TestPad_D1.5mm.kicad_mod", symbol="TestPad.kicad_sym">
+    trait has_part_removed
+    trait has_designator_prefix<prefix="TP">
+
+    signal contact ~ pin 1

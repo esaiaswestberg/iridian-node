@@ -1,0 +1,17 @@
+import has_designator_prefix
+import has_part_picked
+import is_atomic_part
+import is_auto_generated
+
+component Murata_Electronics_BLM18PG121SN1D_package:
+    # This trait marks this file as auto-generated
+    # If you want to manually change it, remove the trait
+    trait is_auto_generated<system="ato_part", source="easyeda:C14709", date="2026-12-07T10:45:53.608482+00:00", checksum="c49e3d9eeb71f8db40d4af39e3dd54792e3e64c00a263dd9b8ef46bf9983751a">
+
+    trait is_atomic_part<manufacturer="Murata Electronics", partnumber="BLM18PG121SN1D", footprint="L0603.kicad_mod", symbol="BLM18PG121SN1D_C14709.kicad_sym", model="L0603_L1.6-W0.8-H0.5_BEAD.step">
+    trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C14709", manufacturer="Murata Electronics", partno="BLM18PG121SN1D">
+    trait has_designator_prefix<prefix="L">
+
+    # pins
+    pin 2
+    pin 1

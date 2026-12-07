@@ -1,0 +1,142 @@
+(footprint "BOOMELE_2_54_1_4P:HDR-TH_4P-P2.54-V-F"
+	(version 20241229)
+	(generator "faebryk_convert")
+	(generator_version "v5")
+	(layer "F.Cu")
+	(tedit "5DC5F6A4")
+	(uuid "ce2e4cdf-81aa-4e22-ae16-efa3022d6bab")
+	(property "Reference" "REF**"
+		(at 0 -4)
+		(layer "F.SilkS")
+		(uuid "9a1c5276-97fe-418b-a9fb-046950f06bbc")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "HDR-TH_4P-P2.54-V-F"
+		(at 0 4)
+		(layer "F.Fab")
+		(uuid "e7255b63-6f79-40cc-8915-c354b436ca09")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(fp_circle
+		(center -5.25 1.25)
+		(end -5.22 1.25)
+		(stroke
+			(width 0.06)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(locked no)
+		(uuid "3ba36d29-dc10-437b-a8b4-4be626693b9d")
+	)
+	(fp_line
+		(start 5.29 -1.27)
+		(end 5.29 1.27)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(layers "F.SilkS")
+		(locked no)
+		(uuid "76d0913c-ee9a-458f-ad9f-11e4b7ab3dba")
+	)
+	(fp_line
+		(start -5.29 -1.27)
+		(end 5.29 -1.27)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(layers "F.SilkS")
+		(locked no)
+		(uuid "9e679575-f77d-4996-9327-a1c108f470e9")
+	)
+	(fp_line
+		(start -2.52 -1.27)
+		(end -2.52 1.27)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(layers "F.SilkS")
+		(locked no)
+		(uuid "ddc91c97-29cf-44e7-8213-814f97b53563")
+	)
+	(fp_line
+		(start -5.29 1.27)
+		(end 5.29 1.27)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(layers "F.SilkS")
+		(locked no)
+		(uuid "bab292a5-011f-4572-9a59-5aaa77f4db9a")
+	)
+	(fp_line
+		(start -5.29 -1.27)
+		(end -5.29 1.27)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(layers "F.SilkS")
+		(locked no)
+		(uuid "0c15d9ca-2139-4acf-8f68-266d71154a8d")
+	)
+	(pad "1" thru_hole rect
+		(at -3.81 0 0)
+		(size 1.7 1.7)
+		(drill 1.1000232)
+		(layers "*.Cu" "*.Mask")
+		(uuid "d93bc5b5-fe23-4c43-9214-6350897e2e91")
+	)
+	(pad "2" thru_hole circle
+		(at -1.27 0 0)
+		(size 1.7 1.7)
+		(drill 1.1000232)
+		(layers "*.Cu" "*.Mask")
+		(uuid "53423a58-ddfd-4946-9b4d-f225ee80cbcf")
+	)
+	(pad "3" thru_hole circle
+		(at 1.27 0 0)
+		(size 1.7 1.7)
+		(drill 1.1000232)
+		(layers "*.Cu" "*.Mask")
+		(uuid "fe13ac4d-9e4d-41cc-be64-e9db87a2862f")
+	)
+	(pad "4" thru_hole circle
+		(at 3.81 0 0)
+		(size 1.7 1.7)
+		(drill 1.1000232)
+		(layers "*.Cu" "*.Mask")
+		(uuid "d1dc0d68-b972-42ca-a4d8-ccea431e1245")
+	)
+	(model "${KIPRJMOD}/../../parts/BOOMELE_2_54_1_4P/HDR-TH_4P-P2.54-V-F.step"
+		(offset
+			(xyz 0 -0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+	(embedded_fonts no)
+)

@@ -1,0 +1,136 @@
+# Design decisions and deviations
+
+Log of decisions made while implementing `docs/spec.md`, newest first. Record part numbers (with LCSC numbers), deviations from the spec, and the reason for each.
+
+| Date | Area | Decision | Reason |
+| --- | --- | --- | --- |
+| 2026-12-07 | UI | Added a Qwiic / STEMMA QT connector (JST SM04B-SRSS-TB: GND, 3.3 V, SDA, SCL) beside the 4-pin OLED socket, on the same I²C bus | Lets a ready-made display plug in on a ready-made cable with no soldering, and the connector is keyed so the pin-order risk of the socket goes away. Reference display: Soldered 333099 (0.96" 128×64 SSD1306, address 0x3C, 3.3 V over Qwiic). Fit a display on one connector only |
+| 2026-12-07 | Spec | `docs/spec.md` updated to v0.2 to match every deviation below | Asked for by the owner. The live artifact linked from the spec was updated to match |
+| 2026-12-07 | Power | **Deviation:** PoE module is SDAPO DP9700-5V (5 V, 2 A, 802.3af, 1.5 kV isolated, through-hole SIP 56 × 19 mm, 14 mm tall), not the Silvertel Ag9905 | The Ag9905 has no JLCPCB stock in any variant, and the owner wants JLCPCB to fit the module without waiting for sourcing. The DP9700-5V is in stock (128). Its datasheet is thin: no minimum load, PoE class or noise figures, so PoE is unproven until the first board |
+| 2026-12-07 | Power | 0 Ω 1206 link (`power.poe.link`) between the DP9700 output and the TPS2116 | If the module misbehaves, removing the link leaves a board that runs from USB only (Ethernet data still works). The mux gives PoE priority, so a bad PoE supply would otherwise be chosen over USB |
+| 2026-12-07 | Power | DP9700 output: 330 µF 16 V electrolytic at the module, 10 µF ceramic after the link. No series inductor, no input TVS | Values from the datasheet's filter figure; the inductor is optional. The SMAJ58A was removed: the module input is now unrectified (either polarity), and the datasheet claims built-in surge protection |
+| 2026-12-07 | Ethernet | RJ45 is Link-PP LPJG0926HENL (replaces HanRun HY931147C) | The DP9700 has its own bridge rectifiers and needs the raw cable-side centre taps (VC1–VC4), which this jack brings out. The HY931147C only gave rectified V+ / V−. It is a gigabit jack: pairs 1 and 2 carry 10/100, pairs 3 and 4 are left open on the chip side. The 75 Ω / 1 nF termination is inside the jack. Pair polarity is marked in its datasheet, which settles the old open point |
+| 2026-12-07 | DMX | **Deviation:** the ADM2587E runs from 3.3 V, not 5 V | Its logic thresholds are 0.3 / 0.7 × VCC. At 5 V a high needs 3.5 V, which a 3.3 V RP2350 output cannot give. Datasheet supply current is about 125 mA per port at 3.3 V with a 54 Ω load (98 mA at 5 V), so the 3.3 V rail now carries about 0.9 A worst case; the TLV62569 is rated 2 A. See "Power budget" below |
+| 2026-12-07 | DMX | RDM bias and termination: 330 Ω to the isolated 3.3 V, 150 Ω across the pair, 330 Ω to isolated ground | E1.20's example values assume 5 V. These give 122 Ω termination and about 303 mV idle bias (273 mV at 3.0 V), above the 245 mV minimum |
+| 2026-12-07 | DMX | DE and /RE tied together on one `dir` pin with a 4.7 kΩ pull-down; RxD has a 10 kΩ pull-up | Driver off until firmware enables it. 4.7 kΩ (not 10 kΩ) keeps margin against RP2350-A2 pad leakage (erratum E9). RxD floats while the receiver is disabled |
+| 2026-12-07 | DMX | **Deviation:** XLR is Neutrik NC5FAH, not NC5FAH1 | NC5FAH1 is not in the JLCPCB library. Neutrik lists NC5FAH1 as the successor with the same PCB pattern; confirm before ordering. Stock is low (249) |
+| 2026-12-07 | DMX | XLR pin 1 goes to the port's isolated ground; the shell contact goes to a `chassis` net shared with the RJ45 shield | Keeps each port isolated. `chassis` joins logic ground through 1 nF / 2 kV ‖ 1 MΩ at the RJ45 |
+| 2026-12-07 | Ethernet | *(Superseded by the LPJG0926HENL entry above.)* RJ45 is HanRun HY931147C (magnetics, LEDs and both PoE bridges built in). **The two MB6S bridges are removed** | One part instead of jack + 2 bridges. The jack's V+ / V− pins feed the Ag9905 directly |
+| 2026-12-07 | Ethernet | W5500 circuit copied from WIZnet "W5500-Ref-RJ45WithMag" rev C; PMODE pins left open (auto-negotiation) | Datasheet reference circuit |
+| 2026-12-07 | Ethernet | MAC EEPROM is 24AA02E48T-I/OT (SOT-23-5) on the OLED's I²C bus, address 0x50 | Same chip as the spec, in the package JLCPCB stocks |
+| 2026-12-07 | UI | **Deviation:** the OLED is a plug-in 0.96" SSD1306 I²C module on a 4-pin socket (GND, VCC, SCL, SDA), not a bare panel | JLCPCB has no bare SSD1306 panel it can assemble; a bare panel also needs a FPC connector and charge-pump parts. Some modules swap GND and VCC: check before plugging in |
+| 2026-12-07 | UI | Mode switch MSK12C02 to ground with a 10 kΩ pull-up, read on GPIO31. It carries no USB signal | CLAUDE.md rule: USB D+/D− never go through the mode switch |
+| 2026-12-07 | MCU | GPIO map fixed (see the header of `main.ato`): DMX on GPIO0–14 (TX, DIR, RX per port), W5500 on SPI0 GPIO16–21, I²C0 on GPIO24–25, LEDs GPIO26–30, mode GPIO31, `poe_active` GPIO32 | Three consecutive pins per port suit one PIO program per port. GPIO15, 22, 23, 33–39 and 42–47 are free |
+| 2026-12-07 | Toolchain | Ethernet module is named `EthernetW5500` | `Ethernet` clashes with an atopile standard-library name and the build fails |
+| 2026-12-07 | Toolchain | `parts/WIZNET_W5500` and `parts/SEMTECH_SM712_TCT` hand-edited | The generated W5500 tied all reserved pins together (pin 23 must be grounded, 38–42 left open); the generated SM712 tied both line pins together |
+| 2026-12-07 | MCU | **Deviation:** processor is RP2350B (QFN-80, 48 GPIOs), not RP2350A | The spec's signals need 31–32 GPIOs and the RP2350A has 30. Same core, flash, crystal and regulator circuit; leaves about 16 GPIOs spare |
+| 2026-12-07 | Toolchain | After swapping a part that keeps its designator, rebuild from an empty board file and compare pad nets | Changing U5 from QFN-60 to QFN-80 in place left wrong nets on the MCU pads in `layouts/default/default.kicad_pcb`; a clean build was correct. The board file was regenerated (it had no placement or routing) |
+| 2026-12-07 | MCU | QSPI_SS 10 kΩ pull-up is fitted (the Raspberry Pi guide marks it do-not-fit) | Harmless with the 1 kΩ BOOTSEL resistor, and lets a second-source flash power up deselected |
+| 2026-12-07 | MCU | CC1 → GPIO40 (ADC0), CC2 → GPIO41 (ADC1) | Only GPIO40–47 are ADC-capable on the RP2350B |
+| 2026-12-07 | MCU | Core regulator, crystal, USB and BOOTSEL circuits copied from "Hardware design with RP2350" release 3 (Aug 2026) | Raspberry Pi says to use exactly these parts and values |
+| 2026-12-07 | Power | CC lines reach the ADC through 10 kΩ series resistors; second USBLC6-2SC6 on CC1/CC2 | Limits clamp-diode current if CC is shorted to VBUS; ESD on every connector pin |
+| 2026-12-07 | Power | TPS2116 in priority mode: PoE on VIN1 (priority), USB on VIN2, PR1 divider 33 kΩ / 10 kΩ (switch at ≈ 4.3 V) | With both connected the board runs from PoE and takes nothing from the computer |
+| 2026-12-07 | Power | TPS2116 ST pin exposed as `poe_active` (10 kΩ pull-up to 3.3 V), on GPIO32 | Lets firmware skip the "0.5 A only" warning when on PoE |
+| 2026-12-07 | Power | *(Superseded by the DP9700-5V entry above.)* PoE module is Ag9905-MT, not Ag9905M | Same footprint and ratings (5 V, 9 W, 1.8 A). MT adds thermal protection and is the only gull-wing 5 V variant with an LCSC listing. **JLCPCB stock is 0 for every Ag9905 variant** — must be consigned, pre-ordered or hand-fitted |
+| 2026-12-07 | Power | *(Superseded.)* Ag9905 external parts per datasheet V3.5: SMAJ58A, 100 µF + 10 µF output. (The 2 × MB6S bridges first fitted were removed, see the Ethernet entry above) | Required by the module |
+| 2026-12-07 | Power | 3.3 V buck is TLV62569 (2 A), 2.2 µH, FB 453 kΩ / 100 kΩ → 3.32 V, 6.8 pF feed-forward | Datasheet reference values. Load is now about 0.9 A worst case (was 0.25 A before the DMX ports moved to 3.3 V) |
+| 2026-12-07 | Toolchain | Passives are pinned with `lcsc_id` instead of value + package | The 0.15.9 parts picker ignores the requested package (asked for 0402, got 0201/0603/1206) |
+| 2026-12-07 | Toolchain | No registry packages used; every part is local under `parts/` | `ato add` fails: the registry host `packages.atopileapi.com` no longer resolves |
+| 2026-12-07 | Toolchain | atopile 0.15.9 via uv, not Homebrew | Homebrew tap is stale; its parts server is gone |
+
+## Main parts
+
+Stock checked on jlcpcb.com on 2026-12-07. "Basic" means no extended-part fee.
+
+| Part | Use | LCSC | JLCPCB type | Stock |
+| --- | --- | --- | --- | --- |
+| Raspberry Pi RP2350B (QFN-80) | Processor | C42415655 | Extended | 6 751 |
+| Winbond W25Q128JVSIQ | 16 MB QSPI flash | C97521 | Basic | 78 204 |
+| Abracon ABM8-272-T3 | 12 MHz crystal | C20625731 | Extended | 3 136 |
+| Abracon AOTA-B201610S3R3-101-T | 3.3 µH core-regulator inductor | C42411119 | Extended | 1 652 |
+| Korean Hroparts TYPE-C-31-M-12 | USB-C receptacle, 16 pin | C165948 | Extended | 352 109 |
+| ST USBLC6-2SC6 (× 2) | ESD on D+/D− and on CC1/CC2 | C7519 | Extended | 19 986 |
+| SDAPO DP9700-5V | PoE module, 5 V 2 A (through-hole) | C5380091 | Extended | **128** |
+| UNI-ROYAL 1206W4F0000T5E | 0 Ω link, PoE output | C17888 | Basic | 1 785 110 |
+| jieerrui RVT16V330M6X8 | 330 µF 16 V electrolytic, PoE output | C47023104 | Extended | 121 748 |
+| TI TPS2116DRLR | Power mux | C3235557 | Extended | 46 928 |
+| TI TLV62569DBVR | 3.3 V buck, 2 A | C141836 | Extended | 296 921 |
+| Sunlord SWPA4030S2R2MT | 2.2 µH buck inductor | C36409 | Extended | 15 026 |
+| XKB TS-1187A-B-A-B (× 2) | BOOTSEL and RESET buttons | C318884 | Basic | 430 762 |
+| BOOMELE 2.54-1*3P | SWD header (through-hole) | C49257 | Extended | 387 293 |
+| WIZnet W5500 | Ethernet controller | C32843 | Extended | 22 771 |
+| Link-PP LPJG0926HENL | RJ45 with magnetics, LEDs, PoE centre taps (through-hole) | C22457393 | Extended | 1 033 |
+| YXC X322525MRB4SI | 25 MHz crystal, 18 pF | C70593 | Extended | 40 185 |
+| Murata BLM18PG121SN1D | Ferrite bead, W5500 analogue supply | C14709 | Basic | 1 481 888 |
+| Microchip 24AA02E48T-I/OT | MAC address EEPROM | C38987 | Extended | 2 589 |
+| Analog Devices ADM2587EBRWZ-REEL7 (× 5) | Isolated RS-485 transceiver | C12081 | Extended | 11 710 |
+| Semtech SM712.TCT (× 5) | DMX line TVS | C12067 | Extended | 14 489 |
+| Neutrik NC5FAH (× 5) | 5-pin XLR female (through-hole) | C368501 | Extended | **249** |
+| NationStar NCD0603G1 (× 5) | Green status LED, 0603 | C84267 | Extended | 697 780 |
+| BOOMELE 2.54-1*4P female | OLED module socket (through-hole) | C2718488 | Extended | 129 267 |
+| SHOU HAN MSK12C02 | Mode slide switch | C431540 | Extended | 247 633 |
+| JST SM04B-SRSS-TB(LF)(SN) | Qwiic display connector | C160404 | Extended | 17 705 |
+
+Passives (all Basic unless noted): 0402 1 % resistors C25744 (10 kΩ), C25905 (5.1 kΩ), C11702 (1 kΩ), C25741 (100 kΩ), C25779 (33 kΩ), C26083 (1 MΩ), C25105 (33 Ω), C25100 (27 Ω, extended), C27009 (453 kΩ, extended); capacitors C1525 (100 nF 0402), C23733 (4.7 µF 0402), C52923 (1 µF 0402), C1548 (15 pF 0402), C1576 (6.8 pF 0402, preferred extended), C1779 (4.7 µF 0805), C15850 (10 µF 0805), C45783 (22 µF 0805), C53987 (4.7 nF 0603). Added for Ethernet, DMX and UI: resistors C25104 (330 Ω 0402), C25900 (4.7 kΩ 0402), C25120 (49.9 Ω 0402), C25077 (10 Ω 0402), C11692 (12.4 kΩ 0402, extended), C23138 (330 Ω 0603), C17471 (150 Ω 0805); capacitors C15195 (10 nF 0402), C1532 (22 nF 0402), C1549 (18 pF 0402), C93654 (6.8 nF 0402, extended), C9196 (1 nF 2 kV 1206).
+
+## Power budget (revised estimate)
+
+The spec's budget assumed the DMX ports on 5 V. With them on 3.3 V everything except the mux runs through the buck. Datasheet figures, buck efficiency taken as 90 %:
+
+| Load on 3.3 V | Current |
+| --- | --- |
+| 5 × ADM2587E, driving a terminated line | 5 × 125 mA = 625 mA |
+| W5500, 100BASE-TX | 132 mA |
+| RP2350, flash, OLED, LEDs | about 100 mA |
+| **Total** | **about 0.86 A at 3.3 V → about 0.63 A at 5 V** |
+
+The spec (v0.2) carries the same figures per mode. This is close to the original 0.66 A estimate, so the PoE module (2 A) and a 1.5 A or 3 A USB-C source are fine. From a 0.5 A USB port the firmware must limit how many ports drive at once.
+
+## Open points for review
+
+- **Blank-board current (must be measured):** the ADM2587E's isolated converter runs whenever VCC is present, even with the driver off, and the datasheet gives no figure for that state. Five idle ports plus the W5500 in reset must stay under 0.5 A. If the first board fails this, the fix is a load switch on the DMX supply.
+- **DP9700-5V is unproven:** its datasheet gives no minimum load, PoE class or noise data. Check on the first board: does a PoE switch detect and power it, does it stay powered with the DMX drivers idle, and is the 5 V ripple acceptable (the datasheet allows 200 mV p-p; add the optional 0.33–3.3 µH inductor if needed). Fallback: remove the 0 Ω link and power from USB.
+- **DP9700-5V stock is 128** from one small maker; fine for prototypes, thin for production.
+- **LPJG0926HENL is rated 0–70 °C.**
+- **Status LED brightness:** the green LED's forward voltage is 2.6–3.6 V; from 3.3 V through 330 Ω it may be dim.
+- **No USB current limit** between VBUS and the mux other than the TPS2116's own limit.
+- **Core-regulator inductor rotation:** the footprint is right, but JLCPCB decides how the part is rotated when placed. Before ordering, check in their placement preview that the AOTA inductor's dot is at pad 2 (the +1V1 end).
+- **Isolation keep-outs to draw in layout:** around DP9700 pins 1–4 and the jack's VC1–VC4 pins, and under each ADM2587E.
+
+## Footprint checks
+
+Checked on 2026-12-07 against each manufacturer's drawing. Pad positions were compared number by number; no errors were found and no footprint was changed.
+
+| Part | Checked | Result |
+| --- | --- | --- |
+| JST SM04B-SRSS-TB (Qwiic) | Pin 1 position, pad pitch, mounting tabs | Matches JST's drawing: circuit 1 at the left with the solder tails up. Pin order on the board is GND, 3.3 V, SDA, SCL |
+| SHOU HAN MSK12C02 (mode switch) | Pin spacing (3.0 / 1.5 mm), common pin, pegs, shell pads | Matches. Pin 2 is the common, as wired. Shell pad pitch is 0.1 mm off the drawing, within pad size |
+| Neutrik NC5FAH (XLR) | All 8 holes against the "PCB layout (component side)" drawing | All positions match to 0.01 mm, not mirrored. Pads 6 and 7 are the two Ø1.6 mm retention pegs and stay unconnected |
+| Link-PP LPJG0926HENL (RJ45) | All 20 pins, 2 pegs, hole sizes, LED polarity | All positions and drill sizes match the suggested layout. LED anodes are pins 15 and 17, as wired |
+| SDAPO DP9700-5V (PoE) | Pin pitch, 30.48 mm gap between the pin groups, hole size | Matches. The 6 + 4 pin grouping means it cannot be fitted backwards |
+| XKB TS-1187A (buttons) | Pad positions, which pads are joined inside | Matches. A–B and C–D are joined; the switch is between the pairs, and the design uses A and D |
+| Abracon AOTA-B201610S3R3 (inductor) | Land pattern, dot position | Land pattern matches exactly. The dot is at pad 2, which is wired to +1V1 as in Raspberry Pi's layout (hardware guide figure 4) |
+| Abracon ABM8-272-T3 (12 MHz crystal) | Pad numbering, crystal on pads 1 / 3 | Matches. Pads 2 and 4 are ground. Pad pitch is 0.1 mm wider than recommended, within pad size |
+| YXC X322525MRB4SI (25 MHz crystal) | Pad numbering, crystal on pads 1 / 3 | Matches. Pads 2 and 4 are ground. Pad pitch is 0.2 mm wider than recommended, still covering the part's terminals |
+
+### ICs and remaining parts
+
+Checked on 2026-12-07. For each part: the pin numbers in the design against the datasheet's pin table, the direction the pins are numbered in the footprint, and the pad sizes against the package drawing. No errors were found and nothing was changed.
+
+| Part | Checked | Result |
+| --- | --- | --- |
+| RP2350B (QFN-80) | Raspberry Pi's recommended footprint (datasheet figure 146) | Matches: 0.4 mm pitch, 20 pads a side, 3.4 mm centre pad on ground. Pads are 0.66 × 0.20 mm against the recommended 0.78 × 0.18 mm; they still cover the chip's contacts |
+| W5500 (LQFP-48) | Package drawing (datasheet figure 27) | Matches: 9.0 mm across the leads, 0.5 mm pitch, pads cover the 0.6 mm feet |
+| ADM2587E (SOIC-20 wide) | Outline drawing, pin table | Matches: 1.27 mm pitch, 10.0–10.65 mm across the leads. Pins 1–10 logic side, 11–20 isolated side |
+| W25Q128JVSIQ (SOIC-8, 208 mil) | Pin table, package size | Matches: /CS 1, DO 2, IO2 3, GND 4, DI 5, CLK 6, IO3 7, VCC 8, wired to the matching QSPI pins |
+| TPS2116DRLR (power mux) | Pin table, TI land pattern | Pinout matches (GND 1, VOUT 2 and 7, VIN1 3, PR1 4, MODE 5, VIN2 6, ST 8). The pad rows are 0.1 mm closer together than TI's example; the pads still cover the leads |
+| TLV62569DBVR (3.3 V regulator) | Pin table | Matches: EN 1, GND 2, SW 3, VIN 4, FB 5 |
+| 24AA02E48T-I/OT (MAC EEPROM) | Pin drawing for the 5-pin SOT-23 | Matches: SCL 1, VSS 2, SDA 3, VCC 4, pin 5 not connected |
+| USBLC6-2SC6 (USB ESD, two fitted) | Pin drawing, ST footprint | Matches: I/O1 on 1 and 6, GND 2, I/O2 on 3 and 4, VBUS 5 |
+| SM712 (DMX line protection) | Pin drawing | Matches: the two lines on pins 1 and 2, ground on pin 3 |
+| TYPE-C-31-M-12 (USB-C socket) | Every pad and hole against the recommended layout | All positions match, not mirrored. Pin names match the datasheet table (CC1 = A5, CC2 = B5) |
+| NCD0603G1 (status LEDs) | Polarity, pad size | Matches: pad 1 is the cathode (to ground), pad 2 the anode |
+| RVT16V330M6X8 (330 µF capacitor) | Polarity, pad size | Matches: pad 1 is the positive side (the side with the cut corners) and is wired to the PoE module's 5 V output |
+| SWPA4030S2R2MT (3.3 V regulator inductor) | Land pattern | Pads cover the part's contacts. Sunlord's drawing could not be downloaded from LCSC; the numbers come from a copy of the series datasheet found by web search, so treat this one as less certain. The part has no polarity |
+
+Not checked against a drawing: the 0402 / 0603 / 0805 / 1206 resistors, capacitors and ferrite bead, the 2.54 mm pin headers and the test pads. These are standard shapes straight from the parts library.

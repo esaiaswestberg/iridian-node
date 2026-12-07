@@ -1,0 +1,20 @@
+import has_designator_prefix
+import has_part_picked
+import is_atomic_part
+import is_auto_generated
+
+component BOOMELE_2_54_1_3P_package:
+    """2.54mm 1*3P"""
+
+    # This trait marks this file as auto-generated
+    # If you want to manually change it, remove the trait
+    trait is_auto_generated<system="ato_part", source="easyeda:C49257", date="2026-12-07T10:11:40.673829+00:00", checksum="70fec44eade259b04364c3455a4ec5e46cb1bfec29297ce61593e68c00e37540">
+
+    trait is_atomic_part<manufacturer="BOOMELE", partnumber="2.54-1*3P针", footprint="HDR-TH_3P-P2.54-V-M-1.kicad_mod", symbol="Header-Male-2.54_1x3.kicad_sym", model="HDR-M-2.54_1X3.step">
+    trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C49257", manufacturer="BOOMELE", partno="2.54-1*3P针">
+    trait has_designator_prefix<prefix="H">
+
+    # pins
+    pin 3
+    pin 1
+    pin 2

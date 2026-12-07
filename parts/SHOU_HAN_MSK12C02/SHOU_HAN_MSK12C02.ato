@@ -1,0 +1,19 @@
+import has_designator_prefix
+import has_part_picked
+import is_atomic_part
+import is_auto_generated
+
+component SHOU_HAN_MSK12C02_package:
+    # This trait marks this file as auto-generated
+    # If you want to manually change it, remove the trait
+    trait is_auto_generated<system="ato_part", source="easyeda:C431540", date="2026-12-07T10:35:46.058928+00:00", checksum="65e481f242dac444b40a1bbd83aa4d9433db82202b3973ab78c7c91ecabbc1f9">
+
+    trait is_atomic_part<manufacturer="SHOU HAN", partnumber="MSK12C02", footprint="SW-TH_MSK12C02.kicad_mod", symbol="MSK12C02.kicad_sym", model="SW-SMD_3P-L6.6-W2.7-LS7.8-P1.50.step">
+    trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C431540", manufacturer="SHOU HAN", partno="MSK12C02">
+    trait has_designator_prefix<prefix="SW">
+
+    # pins
+    pin 4
+    pin 3
+    pin 2
+    pin 1

@@ -1,0 +1,256 @@
+"""
+Iridian Node Ethernet: WIZnet W5500 + RJ45 jack with PoE magnetics + MAC EEPROM.
+
+The W5500 circuit follows WIZnet's reference schematic "W5500-Ref-RJ45WithMag"
+(rev C, 2015) and datasheet v1.1.0. The jack is a Link-PP LPJG0926HENL:
+magnetics, two LEDs, and the cable-side centre taps of all four pairs
+brought out for PoE (the rectifiers are inside the DP9700 module, power.ato).
+"""
+
+import Capacitor
+import ElectricPower
+import Resistor
+
+from "parts/WIZNET_W5500/WIZNET_W5500.ato" import WIZNET_W5500_package
+from "parts/Link_PP_Intl_Technology_LPJG0926HENL/Link_PP_Intl_Technology_LPJG0926HENL.ato" import Link_PP_Intl_Technology_LPJG0926HENL_package
+from "parts/YXC_Crystal_Oscillators_X322525MRB4SI/YXC_Crystal_Oscillators_X322525MRB4SI.ato" import YXC_Crystal_Oscillators_X322525MRB4SI_package
+from "parts/Murata_Electronics_BLM18PG121SN1D/Murata_Electronics_BLM18PG121SN1D.ato" import Murata_Electronics_BLM18PG121SN1D_package
+from "parts/Microchip_Tech_24AA02E48T_I_OT/Microchip_Tech_24AA02E48T_I_OT.ato" import Microchip_Tech_24AA02E48T_I_OT_package
+
+# Passives are pinned to JLCPCB part numbers with lcsc_id (see power.ato).
+#   C1525 100 nF 0402   C15195 10 nF 0402   C1532 22 nF 0402   C93654 6.8 nF 0402
+#   C1549 18 pF 0402    C23733 4.7 uF 0402  C15850 10 uF 0805  C9196 1 nF 2 kV 1206
+#   C25120 49.9 R       C25077 10 R         C11692 12.4 k      C26083 1 M
+#   C25104 330 R (all 0402 1 %)             C14709 ferrite bead 120 R @ 100 MHz 0603
+
+
+module EthDecoupling100n:
+    """One 100 nF decoupling capacitor, placed at a supply pin."""
+    power = new ElectricPower
+    c = new Capacitor
+    c.capacitance = 100nF +/- 10%
+    c.lcsc_id = "C1525"
+    power.hv ~> c ~> power.lv
+
+
+module EthernetW5500:
+    """
+    Interfaces:
+    - power_3v3: logic supply
+    - sclk / mosi / miso / cs_n / int_n / rst_n: SPI to the RP2350
+    - sda / scl: I2C for the MAC address EEPROM (address 0x50); the
+      pull-ups are in ui.ato
+    - poe_va1 / poe_va2 / poe_vb1 / poe_vb2: raw PoE connections for the
+      DP9700 (cable side of the isolation barrier)
+    - chassis: jack shield
+    """
+
+    power_3v3 = new ElectricPower
+    signal gnd ~ power_3v3.lv
+    signal sclk
+    signal mosi
+    signal miso
+    signal cs_n
+    signal int_n
+    signal rst_n
+    signal sda
+    signal scl
+    signal poe_va1
+    signal poe_va2
+    signal poe_vb1
+    signal poe_vb2
+    signal chassis
+
+    ic = new WIZNET_W5500_package
+    ic.GND ~ gnd
+    ic.AGND ~ gnd
+
+    # --- Supplies ---------------------------------------------------------
+    # Analogue 3.3 V through a ferrite bead (L1 in the reference design)
+    power_3v3a = new ElectricPower
+    power_3v3a.lv ~ gnd
+    fb_avdd = new Murata_Electronics_BLM18PG121SN1D_package
+    power_3v3.hv ~ fb_avdd.1
+    fb_avdd.2 ~ power_3v3a.hv
+    ic.AVDD ~ power_3v3a.hv
+
+    # C1-C6: 100 nF per AVDD pin, C7: 10 uF bulk
+    dec_avdd = new EthDecoupling100n[6]
+    for d in dec_avdd:
+        d.power ~ power_3v3a
+    c_avdd_bulk = new Capacitor
+    c_avdd_bulk.capacitance = 10uF +/- 20%
+    c_avdd_bulk.lcsc_id = "C15850"
+    power_3v3a.hv ~> c_avdd_bulk ~> gnd
+
+    # Digital VDD: C11 10 uF + C12 100 nF
+    ic.VDD ~ power_3v3.hv
+    dec_vdd = new EthDecoupling100n
+    dec_vdd.power ~ power_3v3
+    c_vdd_bulk = new Capacitor
+    c_vdd_bulk.capacitance = 10uF +/- 20%
+    c_vdd_bulk.lcsc_id = "C15850"
+    power_3v3.hv ~> c_vdd_bulk ~> gnd
+
+    # --- Reference pins ---------------------------------------------------
+    # 1V2O: 10 nF. TOCAP: 4.7 uF. EXRES1: 12.4 k 1 % to analogue ground.
+    c_1v2o = new Capacitor
+    c_1v2o.capacitance = 10nF +/- 10%
+    c_1v2o.lcsc_id = "C15195"
+    ic.P1V2O ~> c_1v2o ~> gnd
+
+    c_tocap = new Capacitor
+    c_tocap.capacitance = 4.7uF +/- 20%
+    c_tocap.lcsc_id = "C23733"
+    ic.TOCAP ~> c_tocap ~> gnd
+
+    r_exres = new Resistor
+    r_exres.resistance = 12.4kohm +/- 1%
+    r_exres.lcsc_id = "C11692"
+    ic.EXRES1 ~> r_exres ~> gnd
+
+    # Pin 23 must be grounded. VBG, DNC and RSVD 38-42 stay open.
+    ic.RSVD_GND ~ gnd
+    # PMODE[2:0] stay open: internal pull-ups select "all capable,
+    # auto-negotiation enabled".
+
+    # --- 25 MHz crystal: 18 pF load capacitors, 1 M across ----------------
+    xtal = new YXC_Crystal_Oscillators_X322525MRB4SI_package
+    xtal.GND ~ gnd
+    ic.XI_CLKIN ~ xtal.OSC1
+    ic.XO ~ xtal.OSC2
+
+    r_xtal = new Resistor
+    r_xtal.resistance = 1Mohm +/- 1%
+    r_xtal.lcsc_id = "C26083"
+    ic.XI_CLKIN ~> r_xtal ~> ic.XO
+
+    c_xi = new Capacitor
+    c_xi.capacitance = 18pF +/- 5%
+    c_xi.lcsc_id = "C1549"
+    ic.XI_CLKIN ~> c_xi ~> gnd
+
+    c_xo = new Capacitor
+    c_xo.capacitance = 18pF +/- 5%
+    c_xo.lcsc_id = "C1549"
+    ic.XO ~> c_xo ~> gnd
+
+    # --- SPI ---------------------------------------------------------------
+    ic.SCLK ~ sclk
+    ic.MOSI ~ mosi
+    ic.MISO ~ miso
+    ic.SCSn ~ cs_n
+    ic.INTn ~ int_n
+    ic.RSTn ~ rst_n
+
+    # --- RJ45 jack with magnetics, LEDs and PoE centre taps ----------------
+    # LPJG0926HENL (a gigabit jack; 10/100 uses pairs 1 and 2 only):
+    #   chip side: TD1+/- = pins 1 / 2 (cable pins 1 / 2, our transmit pair)
+    #              TD2+/- = pins 3 / 6 (cable pins 3 / 6, our receive pair)
+    #              CT = pins 4 / 5 (chip-side centre taps, all joined)
+    #              TD3, TD4 = pins 7-10: gigabit pairs, not connected
+    #   cable-side centre taps for PoE: VC1 (pair 1-2), VC2 (pair 3-6),
+    #              VC3 (pair 4-5), VC4 (pair 7-8)
+    #   LEDs: green 15 (anode) / 16, yellow 17 (anode) / 18
+    # The 75 ohm / 1 nF 2 kV cable termination is inside the jack.
+    jack = new Link_PP_Intl_Technology_LPJG0926HENL_package
+    jack.EH ~ chassis
+
+    signal tx_p ~ ic.TXP
+    signal tx_n ~ ic.TXN
+    signal rx_p ~ ic.RXP
+    signal rx_n ~ ic.RXN
+    signal ct_bias
+
+    # Transmit pair: direct to the jack, 49.9 R pull-ups to 3.3 VA
+    tx_p ~ jack.TD1pos
+    tx_n ~ jack.TD1neg
+
+    r_txp = new Resistor
+    r_txp.resistance = 49.9ohm +/- 1%
+    r_txp.lcsc_id = "C25120"
+    power_3v3a.hv ~> r_txp ~> tx_p
+
+    r_txn = new Resistor
+    r_txn.resistance = 49.9ohm +/- 1%
+    r_txn.lcsc_id = "C25120"
+    power_3v3a.hv ~> r_txn ~> tx_n
+
+    # Centre taps: 10 R to 3.3 VA, 22 nF to ground (R3 / C8)
+    jack.CT ~ ct_bias
+    r_ct = new Resistor
+    r_ct.resistance = 10ohm +/- 1%
+    r_ct.lcsc_id = "C25077"
+    power_3v3a.hv ~> r_ct ~> ct_bias
+    c_ct = new Capacitor
+    c_ct.capacitance = 22nF +/- 10%
+    c_ct.lcsc_id = "C1532"
+    ct_bias ~> c_ct ~> gnd
+
+    # Receive pair: 6.8 nF series capacitors (C9 / C10), then 49.9 R each
+    # to a common node with 10 nF to ground (R6 / R7 / C15)
+    c_rxp = new Capacitor
+    c_rxp.capacitance = 6.8nF +/- 10%
+    c_rxp.lcsc_id = "C93654"
+    jack.TD2pos ~> c_rxp ~> rx_p
+
+    c_rxn = new Capacitor
+    c_rxn.capacitance = 6.8nF +/- 10%
+    c_rxn.lcsc_id = "C93654"
+    jack.TD2neg ~> c_rxn ~> rx_n
+
+    signal rx_term
+    r_rxp = new Resistor
+    r_rxp.resistance = 49.9ohm +/- 1%
+    r_rxp.lcsc_id = "C25120"
+    rx_p ~> r_rxp ~> rx_term
+
+    r_rxn = new Resistor
+    r_rxn.resistance = 49.9ohm +/- 1%
+    r_rxn.lcsc_id = "C25120"
+    rx_n ~> r_rxn ~> rx_term
+
+    c_rx_term = new Capacitor
+    c_rx_term.capacitance = 10nF +/- 10%
+    c_rx_term.lcsc_id = "C15195"
+    rx_term ~> c_rx_term ~> gnd
+
+    # PoE: raw centre taps to the DP9700 (VA1, VA2, VB1, VB2)
+    jack.VC1 ~ poe_va1
+    jack.VC2 ~ poe_va2
+    jack.VC3 ~ poe_vb1
+    jack.VC4 ~ poe_vb2
+
+    # Jack LEDs: green = link, yellow = activity. W5500 LED pins sink
+    # current (active low).
+    jack.15 ~ power_3v3.hv
+    r_led_link = new Resistor
+    r_led_link.resistance = 330ohm +/- 1%
+    r_led_link.lcsc_id = "C25104"
+    jack.16 ~> r_led_link ~> ic.LINKLED
+
+    jack.17 ~ power_3v3.hv
+    r_led_act = new Resistor
+    r_led_act.resistance = 330ohm +/- 1%
+    r_led_act.lcsc_id = "C25104"
+    jack.18 ~> r_led_act ~> ic.ACTLED
+
+    # Shield to ground: 1 nF / 2 kV in parallel with 1 M
+    c_shield = new Capacitor
+    c_shield.capacitance = 1nF +/- 10%
+    c_shield.lcsc_id = "C9196"
+    chassis ~> c_shield ~> gnd
+
+    r_shield = new Resistor
+    r_shield.resistance = 1Mohm +/- 1%
+    r_shield.lcsc_id = "C26083"
+    chassis ~> r_shield ~> gnd
+
+    # --- MAC address EEPROM (24AA02E48, EUI-48 pre-programmed) ------------
+    eeprom = new Microchip_Tech_24AA02E48T_I_OT_package
+    eeprom.VCC ~ power_3v3.hv
+    eeprom.VSS ~ gnd
+    eeprom.SDA ~ sda
+    eeprom.SCL ~ scl
+    dec_eeprom = new EthDecoupling100n
+    dec_eeprom.power ~ power_3v3

@@ -1,0 +1,19 @@
+import has_designator_prefix
+import has_part_picked
+import is_atomic_part
+import is_auto_generated
+
+component Microchip_Tech_24AA02E48T_I_OT_package:
+    # This trait marks this file as auto-generated
+    # If you want to manually change it, remove the trait
+    trait is_auto_generated<system="ato_part", source="easyeda:C38987", date="2026-12-07T10:35:36.778413+00:00", checksum="1d2f3c0d003cd2ef7cfa0375ad08e9af5ff2fdcf189209ee08edafd97af83ad9">
+
+    trait is_atomic_part<manufacturer="Microchip Tech", partnumber="24AA02E48T-I/OT", footprint="SOT-23-5_L3.0-W1.7-P0.95-LS2.8-BR.kicad_mod", symbol="24AA02E48T-I_OT.kicad_sym", model="SOT-23-5_L2.9-W1.6-H1.1-LS2.8-P0.95.step">
+    trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C38987", manufacturer="Microchip Tech", partno="24AA02E48T-I/OT">
+    trait has_designator_prefix<prefix="U">
+
+    # pins
+    signal SCL ~ pin 1
+    signal SDA ~ pin 3
+    signal VCC ~ pin 4
+    signal VSS ~ pin 2

@@ -1,0 +1,90 @@
+(footprint "Sunlord_SWPA4030S2R2MT:IND-SMD_L4.0-W4.0_LQH44PN2R2MP0L"
+	(version 20241229)
+	(generator "faebryk_convert")
+	(generator_version "v5")
+	(layer "F.Cu")
+	(tedit "5DC5F6A4")
+	(uuid "eab0677a-6ffb-4997-b122-58138f9267f6")
+	(property "Reference" "REF**"
+		(at 0 -4)
+		(layer "F.SilkS")
+		(uuid "ebf29039-740a-498b-b8ba-d6b769a8f904")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "IND-SMD_L4.0-W4.0_LQH44PN2R2MP0L"
+		(at 0 4)
+		(layer "F.Fab")
+		(uuid "a7f199c0-ff79-4a54-814d-caec56b18a12")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(fp_circle
+		(center -2 2)
+		(end -1.97 2)
+		(stroke
+			(width 0.06)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(locked no)
+		(uuid "10600086-294d-440f-b81d-f446e48c1f00")
+	)
+	(fp_line
+		(start -2 -2.25)
+		(end 2 -2.25)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(layers "F.SilkS")
+		(locked no)
+		(uuid "5bb136a2-5e18-4365-b331-a59c6229e4b8")
+	)
+	(fp_line
+		(start -2 2.25)
+		(end 2 2.25)
+		(stroke
+			(width 0.25)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(layers "F.SilkS")
+		(locked no)
+		(uuid "e004a3f2-7fe7-4300-8bf5-fecc70765c3a")
+	)
+	(pad "1" smd rect
+		(at -1.8 0 0)
+		(size 1.5 4)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(uuid "9830da9f-99c7-479b-9ea5-f2952f0fdc0c")
+	)
+	(pad "2" smd rect
+		(at 1.8 0 0)
+		(size 1.5 4)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(uuid "6496239f-f0f6-45d6-bbc3-51c7cb8da325")
+	)
+	(model "${KIPRJMOD}/../../parts/Sunlord_SWPA4030S2R2MT/IND-SMD_L4.0-W4.0-H1.65.STEP"
+		(offset
+			(xyz 0 0 -0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+	(embedded_fonts no)
+)

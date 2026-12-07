@@ -1,0 +1,19 @@
+import has_designator_prefix
+import has_part_picked
+import is_atomic_part
+import is_auto_generated
+
+component XKB_Connection_TS_1187A_B_A_B_package:
+    # This trait marks this file as auto-generated
+    # If you want to manually change it, remove the trait
+    trait is_auto_generated<system="ato_part", source="easyeda:C318884", date="2026-12-07T10:11:37.085905+00:00", checksum="dcc6a50efab935960d3bb15b1659fbbd9665c819465a53a4641ea749e6f3e809">
+
+    trait is_atomic_part<manufacturer="XKB Connection", partnumber="TS-1187A-B-A-B", footprint="SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H1.5.kicad_mod", symbol="TS-1187A-B-A-B.kicad_sym", model="SW-SMD_4P-L5.1-W5.1-P3.70-LS6.5-TL_H1.5.STEP">
+    trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C318884", manufacturer="XKB Connection", partno="TS-1187A-B-A-B">
+    trait has_designator_prefix<prefix="SW">
+
+    # pins
+    signal A ~ pin 1
+    signal B ~ pin 2
+    signal C ~ pin 3
+    signal D ~ pin 4

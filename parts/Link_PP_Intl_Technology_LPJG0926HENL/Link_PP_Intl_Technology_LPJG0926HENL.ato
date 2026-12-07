@@ -1,0 +1,35 @@
+import has_designator_prefix
+import has_part_picked
+import is_atomic_part
+import is_auto_generated
+
+component Link_PP_Intl_Technology_LPJG0926HENL_package:
+    # This trait marks this file as auto-generated
+    # If you want to manually change it, remove the trait
+    trait is_auto_generated<system="ato_part", source="easyeda:C22457393", date="2026-12-07T11:31:32.807066+00:00", checksum="9eee36558b335b91e6bef4b3f00418bf3fe84bab491af30866d7a91445138223">
+
+    trait is_atomic_part<manufacturer="Link-PP Intl Technology", partnumber="LPJG0926HENL", footprint="RJ45-TH_LPJG0926HENL_C22457393.kicad_mod", symbol="LPJG0926HENL_C22457393.kicad_sym", model="RJ45-TH_DGUK111Q340AB2A1D2-2.5G.STEP">
+    trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C22457393", manufacturer="Link-PP Intl Technology", partno="LPJG0926HENL">
+    trait has_designator_prefix<prefix="RJ">
+
+    # pins
+    pin 15
+    pin 16
+    pin 18
+    pin 17
+    signal CT ~ pin 4
+    CT ~ pin 5
+    signal EH ~ pin 19
+    EH ~ pin 20
+    signal TD1neg ~ pin 2
+    signal TD1pos ~ pin 1
+    signal TD2neg ~ pin 6
+    signal TD2pos ~ pin 3
+    signal TD3neg ~ pin 8
+    signal TD3pos ~ pin 7
+    signal TD4neg ~ pin 10
+    signal TD4pos ~ pin 9
+    signal VC1 ~ pin 11
+    signal VC2 ~ pin 12
+    signal VC3 ~ pin 13
+    signal VC4 ~ pin 14

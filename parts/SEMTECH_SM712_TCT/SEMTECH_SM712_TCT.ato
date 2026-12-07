@@ -1,0 +1,17 @@
+import has_designator_prefix
+import has_part_picked
+import is_atomic_part
+
+component SEMTECH_SM712_TCT_package:
+    """SM712.TCT"""
+
+    # Hand-edited: the generated file tied pins 1 and 2 (the two protected lines)
+    # to one signal, which would short the RS-485 pair. Pin 3 is the common/ground.
+    trait is_atomic_part<manufacturer="SEMTECH", partnumber="SM712.TCT", footprint="SOT-23-3_L3.0-W1.7-P0.95-LS2.9-BR.kicad_mod", symbol="SM712.TCT.kicad_sym", model="SOT-23-3L_L2.9-W1.6-H1.1-LS2.8-P0.95.step">
+    trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C12067", manufacturer="SEMTECH", partno="SM712.TCT">
+    trait has_designator_prefix<prefix="D">
+
+    # pins
+    signal IO1 ~ pin 1
+    signal IO2 ~ pin 2
+    signal GND ~ pin 3

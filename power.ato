@@ -1,0 +1,343 @@
+"""
+Iridian Node power subsystem.
+
+  USB-C VBUS ──────────────► VIN2 ┐
+                                  TPS2116 ──► 5 V rail ──► TLV62569 ──► 3.3 V
+  PoE (jack) ─► DP9700 5 V ─► VIN1 ┘ (priority)
+
+See docs/spec.md ("Power budget and decisions") and docs/decisions.md.
+"""
+
+import Capacitor
+import ElectricPower
+import Resistor
+
+# Passives are pinned to JLCPCB part numbers with lcsc_id: the parts picker
+# in atopile 0.15.9 ignores the requested package size. Sizes and ratings:
+#   resistors 0402 1 % (C27009 453 k is the only non-Basic one)
+#   1 uF 0402 25 V, 4.7/10/22 uF 0805 25 V X5R, 4.7 nF 0603 50 V X7R, 6.8 pF 0402 C0G
+
+from "parts/Korean_Hroparts_Elec_TYPE_C_31_M_12/Korean_Hroparts_Elec_TYPE_C_31_M_12.ato" import Korean_Hroparts_Elec_TYPE_C_31_M_12_package
+from "parts/STMicroelectronics_USBLC6_2SC6/STMicroelectronics_USBLC6_2SC6.ato" import STMicroelectronics_USBLC6_2SC6_package
+from "parts/SDAPO_DP9700_5V/SDAPO_DP9700_5V.ato" import SDAPO_DP9700_5V_package
+from "parts/jieerrui_RVT16V330M6X8/jieerrui_RVT16V330M6X8.ato" import jieerrui_RVT16V330M6X8_package
+from "parts/UNI_ROYAL_1206W4F0000T5E/UNI_ROYAL_1206W4F0000T5E.ato" import UNI_ROYAL_1206W4F0000T5E_package
+from "parts/Texas_Instruments_TPS2116DRLR/Texas_Instruments_TPS2116DRLR.ato" import Texas_Instruments_TPS2116DRLR_package
+from "parts/Texas_Instruments_TLV62569DBVR/Texas_Instruments_TLV62569DBVR.ato" import Texas_Instruments_TLV62569DBVR_package
+from "parts/Sunlord_SWPA4030S2R2MT/Sunlord_SWPA4030S2R2MT.ato" import Sunlord_SWPA4030S2R2MT_package
+
+
+module UsbCInput:
+    """
+    USB-C receptacle (USB 2.0, 16 pin) as a power sink and USB device.
+
+    - 5.1 k Rd on each CC line, so every source (including C-to-C cables)
+      turns VBUS on.
+    - CC1/CC2 are also brought out through 10 k series resistors so the
+      MCU can read the source's current advertisement with its ADC
+      (vRd: < 0.61 V default, 0.70-1.16 V = 1.5 A, 1.31-2.04 V = 3 A).
+    - ESD protection on D+/D- and on CC1/CC2, placed at the connector.
+    - D+/D- leave this module untouched apart from the ESD diodes; they
+      must go straight to the RP2350.
+    """
+
+    vbus = new ElectricPower
+    signal dp
+    signal dm
+    signal cc1_sense
+    signal cc2_sense
+
+    connector = new Korean_Hroparts_Elec_TYPE_C_31_M_12_package
+    connector.VBUS ~ vbus.hv
+    connector.GND ~ vbus.lv
+
+    # Both orientations of the plug land on the same D+/D- pair
+    connector.DP1 ~ dp
+    connector.DP2 ~ dp
+    connector.DN1 ~ dm
+    connector.DN2 ~ dm
+
+    # ESD on the data lines (USBLC6-2SC6: 1/6 = I/O1, 3/4 = I/O2, 2 = GND, 5 = VBUS)
+    esd_data = new STMicroelectronics_USBLC6_2SC6_package
+    esd_data.1 ~ dp
+    esd_data.6 ~ dp
+    esd_data.3 ~ dm
+    esd_data.4 ~ dm
+    esd_data.2 ~ vbus.lv
+    esd_data.5 ~ vbus.hv
+
+    # ESD on the CC lines
+    esd_cc = new STMicroelectronics_USBLC6_2SC6_package
+    esd_cc.1 ~ connector.CC1
+    esd_cc.6 ~ connector.CC1
+    esd_cc.3 ~ connector.CC2
+    esd_cc.4 ~ connector.CC2
+    esd_cc.2 ~ vbus.lv
+    esd_cc.5 ~ vbus.hv
+
+    # Rd pull-downs: identify the board as a sink
+    rd_cc1 = new Resistor
+    rd_cc1.resistance = 5.1kohm +/- 1%
+    rd_cc1.lcsc_id = "C25905"
+    connector.CC1 ~> rd_cc1 ~> vbus.lv
+
+    rd_cc2 = new Resistor
+    rd_cc2.resistance = 5.1kohm +/- 1%
+    rd_cc2.lcsc_id = "C25905"
+    connector.CC2 ~> rd_cc2 ~> vbus.lv
+
+    # Series protection towards the ADC pins: limits the current into the
+    # RP2350 clamp diodes if a CC pin is ever shorted to VBUS.
+    r_cc1_sense = new Resistor
+    r_cc1_sense.resistance = 10kohm +/- 1%
+    r_cc1_sense.lcsc_id = "C25744"
+    connector.CC1 ~> r_cc1_sense ~> cc1_sense
+
+    r_cc2_sense = new Resistor
+    r_cc2_sense.resistance = 10kohm +/- 1%
+    r_cc2_sense.lcsc_id = "C25744"
+    connector.CC2 ~> r_cc2_sense ~> cc2_sense
+
+    # VBUS decoupling at the connector. Kept small: USB allows at most
+    # 10 uF directly on VBUS, and the mux input capacitor adds to this.
+    c_vbus = new Capacitor
+    c_vbus.capacitance = 4.7uF +/- 20%
+    c_vbus.lcsc_id = "C1779"
+    vbus.hv ~> c_vbus ~> vbus.lv
+
+    # Connector shell to ground through 1 M || 4.7 nF (EMC)
+    r_shield = new Resistor
+    r_shield.resistance = 1Mohm +/- 1%
+    r_shield.lcsc_id = "C26083"
+    connector.EH ~> r_shield ~> vbus.lv
+
+    c_shield = new Capacitor
+    c_shield.capacitance = 4.7nF +/- 10%
+    c_shield.lcsc_id = "C53987"
+    connector.EH ~> c_shield ~> vbus.lv
+
+
+module PoeInput:
+    """
+    IEEE 802.3af PoE input: SDAPO DP9700-5V (5 V, 2 A, 1500 V isolated,
+    through-hole SIP). Chosen because JLCPCB stocks it and can fit it.
+
+    The module has both bridge rectifiers built in, so it takes the four
+    raw PoE connections from the RJ45 jack (LPJG0926HENL, in ethernet.ato):
+      va1 / va2: centre taps of the two data pairs (cable pins 1-2 and 3-6)
+      vb1 / vb2: the spare pairs (cable pins 4-5 and 7-8)
+    None of them is polarity sensitive.
+
+    va1 / va2 / vb1 / vb2 are on the cable side of the isolation barrier:
+    keep 3 mm clearance to the rest of the board.
+
+    `link` (0 ohm, 1206) joins the module output to the power mux. If the
+    module misbehaves, remove the link and the board runs from USB only.
+    """
+
+    signal va1
+    signal va2
+    signal vb1
+    signal vb2
+    power_out = new ElectricPower
+    signal module_out
+
+    module_poe = new SDAPO_DP9700_5V_package
+    module_poe.VA1 ~ va1
+    module_poe.VA2 ~ va2
+    module_poe.VB1 ~ vb1
+    module_poe.VB2 ~ vb2
+    module_poe.P5VDCpos ~ module_out
+    module_poe.P5VDCneg ~ power_out.lv
+    # Pins 5, 6, 9 and 10 are not connected.
+
+    # Output capacitors from the datasheet's filter figure: 330 uF 16 V
+    # electrolytic at the module, 10 uF ceramic after it. The optional
+    # series inductor is left out; add it if ripple is a problem.
+    c_out_bulk = new jieerrui_RVT16V330M6X8_package
+    c_out_bulk.1 ~ module_out
+    c_out_bulk.2 ~ power_out.lv
+
+    link = new UNI_ROYAL_1206W4F0000T5E_package
+    link.1 ~ module_out
+    link.2 ~ power_out.hv
+
+    c_out = new Capacitor
+    c_out.capacitance = 10uF +/- 20%
+    c_out.lcsc_id = "C15850"
+    power_out.hv ~> c_out ~> power_out.lv
+
+
+module PowerMux:
+    """
+    TPS2116 power mux in automatic priority mode.
+
+    VIN1 = PoE 5 V (priority), VIN2 = USB-C VBUS (fallback). MODE is tied
+    to VIN1 and PR1 sees VIN1 through a divider: PoE is used whenever it
+    is above about 4.3 V (VREF = 1.0 V x (33k + 10k) / 10k), otherwise
+    USB. The mux blocks reverse current, so neither source back-feeds the
+    other. With no PoE, MODE and PR1 are both low and the mux passes VIN2.
+
+    ST is open drain: high (pulled up to 3.3 V) while PoE powers the
+    board, low on USB power.
+    """
+
+    power_poe = new ElectricPower
+    power_usb = new ElectricPower
+    power_out = new ElectricPower
+    power_3v3 = new ElectricPower
+    signal poe_active
+
+    power_poe.lv ~ power_out.lv
+    power_usb.lv ~ power_out.lv
+    power_3v3.lv ~ power_out.lv
+
+    ic = new Texas_Instruments_TPS2116DRLR_package
+    ic.VIN1 ~ power_poe.hv
+    ic.VIN2 ~ power_usb.hv
+    ic.VOUT ~ power_out.hv
+    ic.GND ~ power_out.lv
+    ic.MODE ~ power_poe.hv
+
+    # Priority threshold divider on PR1
+    r_pr1_top = new Resistor
+    r_pr1_top.resistance = 33kohm +/- 1%
+    r_pr1_top.lcsc_id = "C25779"
+    power_poe.hv ~> r_pr1_top ~> ic.PR1
+
+    r_pr1_bottom = new Resistor
+    r_pr1_bottom.resistance = 10kohm +/- 1%
+    r_pr1_bottom.lcsc_id = "C25744"
+    ic.PR1 ~> r_pr1_bottom ~> power_out.lv
+
+    # Status output
+    ic.ST ~ poe_active
+    r_st_pullup = new Resistor
+    r_st_pullup.resistance = 10kohm +/- 1%
+    r_st_pullup.lcsc_id = "C25744"
+    power_3v3.hv ~> r_st_pullup ~> ic.ST
+
+    # Input capacitors (1 uF each, as the datasheet recommends)
+    c_in_poe = new Capacitor
+    c_in_poe.capacitance = 1uF +/- 20%
+    c_in_poe.lcsc_id = "C52923"
+    power_poe.hv ~> c_in_poe ~> power_out.lv
+
+    c_in_usb = new Capacitor
+    c_in_usb.capacitance = 1uF +/- 20%
+    c_in_usb.lcsc_id = "C52923"
+    power_usb.hv ~> c_in_usb ~> power_out.lv
+
+    # 5 V rail bulk: holds the rail up during the break-before-make
+    # switchover (the mux soft-starts into it, so it does not load VBUS
+    # at plug-in the way a capacitor directly on VBUS would).
+    c_out_a = new Capacitor
+    c_out_a.capacitance = 22uF +/- 20%
+    c_out_a.lcsc_id = "C45783"
+    power_out.hv ~> c_out_a ~> power_out.lv
+
+    c_out_b = new Capacitor
+    c_out_b.capacitance = 22uF +/- 20%
+    c_out_b.lcsc_id = "C45783"
+    power_out.hv ~> c_out_b ~> power_out.lv
+
+
+module Buck3V3:
+    """
+    5 V to 3.3 V synchronous buck: TLV62569 (2 A, 1.5 MHz).
+
+    The 3.3 V rail carries the five ADM2587E ports (125 mA each into
+    54 ohm), the W5500 (132 mA), RP2350 + flash, OLED and LEDs: about
+    0.9 A worst case against the 2 A rating.
+    VOUT = 0.6 V x (1 + 453k / 100k) = 3.32 V.
+    """
+
+    power_in = new ElectricPower
+    power_out = new ElectricPower
+    power_in.lv ~ power_out.lv
+
+    ic = new Texas_Instruments_TLV62569DBVR_package
+    ic.VIN ~ power_in.hv
+    ic.GND ~ power_in.lv
+    # EN must not float; always on
+    ic.EN ~ power_in.hv
+
+    c_in = new Capacitor
+    c_in.capacitance = 10uF +/- 20%
+    c_in.lcsc_id = "C15850"
+    power_in.hv ~> c_in ~> power_in.lv
+
+    inductor = new Sunlord_SWPA4030S2R2MT_package
+    ic.SW ~ inductor.1
+    inductor.2 ~ power_out.hv
+
+    c_out = new Capacitor
+    c_out.capacitance = 22uF +/- 20%
+    c_out.lcsc_id = "C45783"
+    power_out.hv ~> c_out ~> power_out.lv
+
+    # Feedback divider with feed-forward capacitor
+    r_fb_top = new Resistor
+    r_fb_top.resistance = 453kohm +/- 1%
+    r_fb_top.lcsc_id = "C27009"
+    power_out.hv ~> r_fb_top ~> ic.FB
+
+    r_fb_bottom = new Resistor
+    r_fb_bottom.resistance = 100kohm +/- 1%
+    r_fb_bottom.lcsc_id = "C25741"
+    ic.FB ~> r_fb_bottom ~> power_out.lv
+
+    c_ff = new Capacitor
+    c_ff.capacitance = 6.8pF +/- 10%
+    c_ff.lcsc_id = "C1576"
+    power_out.hv ~> c_ff ~> ic.FB
+
+
+module Power:
+    """
+    Complete power subsystem. Interfaces for the rest of the board:
+
+    - usb_dp / usb_dm: USB data, straight from the connector (ESD only)
+    - cc1_sense / cc2_sense: CC voltages for two RP2350 ADC inputs
+    - poe_va1 / poe_va2 / poe_vb1 / poe_vb2: raw PoE connections from the
+      RJ45 jack (data-pair centre taps and spare pairs)
+    - power_5v: muxed 5 V rail (DMX port supplies)
+    - power_3v3: logic rail
+    - poe_active: high when PoE powers the board, low on USB
+    """
+
+    signal usb_dp
+    signal usb_dm
+    signal cc1_sense
+    signal cc2_sense
+    signal poe_va1
+    signal poe_va2
+    signal poe_vb1
+    signal poe_vb2
+    signal poe_active
+    power_5v = new ElectricPower
+    power_3v3 = new ElectricPower
+
+    usb = new UsbCInput
+    poe = new PoeInput
+    mux = new PowerMux
+    buck = new Buck3V3
+
+    usb.dp ~ usb_dp
+    usb.dm ~ usb_dm
+    usb.cc1_sense ~ cc1_sense
+    usb.cc2_sense ~ cc2_sense
+
+    poe.va1 ~ poe_va1
+    poe.va2 ~ poe_va2
+    poe.vb1 ~ poe_vb1
+    poe.vb2 ~ poe_vb2
+
+    usb.vbus ~ mux.power_usb
+    poe.power_out ~ mux.power_poe
+    mux.power_out ~ power_5v
+    mux.poe_active ~ poe_active
+
+    power_5v ~ buck.power_in
+    buck.power_out ~ power_3v3
+    power_3v3 ~ mux.power_3v3

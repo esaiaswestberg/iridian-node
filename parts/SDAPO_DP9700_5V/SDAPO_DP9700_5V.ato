@@ -1,0 +1,21 @@
+import has_designator_prefix
+import has_part_picked
+import is_atomic_part
+import is_auto_generated
+
+component SDAPO_DP9700_5V_package:
+    # This trait marks this file as auto-generated
+    # If you want to manually change it, remove the trait
+    trait is_auto_generated<system="ato_part", source="easyeda:C5380091", date="2026-12-07T11:31:24.709698+00:00", checksum="d36f7866cb63f13ce3fc6c1dc24c265405c43bc5762175f0fe4ef6097fe0ca3d">
+
+    trait is_atomic_part<manufacturer="SDAPO", partnumber="DP9700-5V", footprint="PWRM-TH_DP9700-XX.kicad_mod", symbol="DP9700-5V.kicad_sym", model="PWRM-TH_DP9700-XX.STEP">
+    trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C5380091", manufacturer="SDAPO", partno="DP9700-5V">
+    trait has_designator_prefix<prefix="U">
+
+    # pins
+    signal P5VDCneg ~ pin 7
+    signal P5VDCpos ~ pin 8
+    signal VA1 ~ pin 1
+    signal VA2 ~ pin 2
+    signal VB1 ~ pin 3
+    signal VB2 ~ pin 4

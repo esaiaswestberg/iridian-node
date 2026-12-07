@@ -1,4 +1,99 @@
-"""Brand new atopile project!"""
+"""
+Iridian Node: 5-universe DMX512/RDM interface. Top level.
+See docs/spec.md (source of truth) and docs/decisions.md.
+
+GPIO map (RP2350B):
+  GPIO0-14   DMX ports 1-5: TX, DIR, RX per port (3 consecutive pins each)
+  GPIO16-19  W5500 SPI0: MISO, CSn, SCK, MOSI
+  GPIO20-21  W5500 INTn, RSTn
+  GPIO24-25  I2C0 SDA, SCL (OLED, MAC EEPROM)
+  GPIO26-30  Port status LEDs 1-5
+  GPIO31     Mode switch (USB / Ethernet)
+  GPIO32     poe_active (high = running from PoE)
+  GPIO40-41  USB-C CC1 / CC2 sense (ADC0 / ADC1)
+  Free: GPIO15, 22, 23, 33-39, 42-47
+"""
+
+from "power.ato" import Power
+from "mcu.ato" import Mcu
+from "ethernet.ato" import EthernetW5500
+from "dmx_port.ato" import DmxPort
+from "ui.ato" import FrontPanel
 
 module App:
-    pass
+    power = new Power
+    mcu = new Mcu
+
+    # Jack and XLR shells
+    signal chassis
+
+    # Supply
+    power.power_3v3 ~ mcu.power_3v3
+
+    # USB data: straight from the connector (ESD diodes only) to the
+    # RP2350. Never route these through the mode switch.
+    power.usb_dp ~ mcu.usb_dp
+    power.usb_dm ~ mcu.usb_dm
+
+    # USB-C current advertisement to the ADC
+    power.cc1_sense ~ mcu.cc1_sense
+    power.cc2_sense ~ mcu.cc2_sense
+
+    # Power source status
+    power.poe_active ~ mcu.ic.GPIO32
+
+    # --- Ethernet (W5500 on SPI0) and PoE ----------------------------------
+    eth = new EthernetW5500
+    eth.power_3v3 ~ power.power_3v3
+    eth.poe_va1 ~ power.poe_va1
+    eth.poe_va2 ~ power.poe_va2
+    eth.poe_vb1 ~ power.poe_vb1
+    eth.poe_vb2 ~ power.poe_vb2
+    eth.chassis ~ chassis
+    eth.miso ~ mcu.ic.GPIO16
+    eth.cs_n ~ mcu.ic.GPIO17
+    eth.sclk ~ mcu.ic.GPIO18
+    eth.mosi ~ mcu.ic.GPIO19
+    eth.int_n ~ mcu.ic.GPIO20
+    eth.rst_n ~ mcu.ic.GPIO21
+    eth.sda ~ mcu.ic.GPIO24
+    eth.scl ~ mcu.ic.GPIO25
+
+    # --- Five isolated DMX / RDM ports -------------------------------------
+    # Each port runs from 3.3 V (see dmx_port.ato for why not 5 V).
+    dmx = new DmxPort[5]
+    for port in dmx:
+        port.power ~ power.power_3v3
+        port.chassis ~ chassis
+
+    dmx[0].tx ~ mcu.ic.GPIO0
+    dmx[0].dir ~ mcu.ic.GPIO1
+    dmx[0].rx ~ mcu.ic.GPIO2
+
+    dmx[1].tx ~ mcu.ic.GPIO3
+    dmx[1].dir ~ mcu.ic.GPIO4
+    dmx[1].rx ~ mcu.ic.GPIO5
+
+    dmx[2].tx ~ mcu.ic.GPIO6
+    dmx[2].dir ~ mcu.ic.GPIO7
+    dmx[2].rx ~ mcu.ic.GPIO8
+
+    dmx[3].tx ~ mcu.ic.GPIO9
+    dmx[3].dir ~ mcu.ic.GPIO10
+    dmx[3].rx ~ mcu.ic.GPIO11
+
+    dmx[4].tx ~ mcu.ic.GPIO12
+    dmx[4].dir ~ mcu.ic.GPIO13
+    dmx[4].rx ~ mcu.ic.GPIO14
+
+    # --- Front panel --------------------------------------------------------
+    ui = new FrontPanel
+    ui.power_3v3 ~ power.power_3v3
+    ui.sda ~ mcu.ic.GPIO24
+    ui.scl ~ mcu.ic.GPIO25
+    ui.led[0].ctrl ~ mcu.ic.GPIO26
+    ui.led[1].ctrl ~ mcu.ic.GPIO27
+    ui.led[2].ctrl ~ mcu.ic.GPIO28
+    ui.led[3].ctrl ~ mcu.ic.GPIO29
+    ui.led[4].ctrl ~ mcu.ic.GPIO30
+    ui.mode ~ mcu.ic.GPIO31

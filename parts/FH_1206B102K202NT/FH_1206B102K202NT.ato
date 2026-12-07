@@ -1,0 +1,19 @@
+import has_designator_prefix
+import has_part_picked
+import is_atomic_part
+import is_auto_generated
+
+component FH_1206B102K202NT_package:
+    """1nF (102) ±10% 2kV"""
+
+    # This trait marks this file as auto-generated
+    # If you want to manually change it, remove the trait
+    trait is_auto_generated<system="ato_part", source="easyeda:C9196", date="2026-12-07T11:57:41.275017+00:00", checksum="ec20c698c644a3245781c9074400777cf898f6cb69ff034d9ae0d66bc5dd062e">
+
+    trait is_atomic_part<manufacturer="FH", partnumber="1206B102K202NT", footprint="C1206.kicad_mod", symbol="1206B102K202NT.kicad_sym", model="C1206_L3.2-W1.6-H1.3.step">
+    trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C9196", manufacturer="FH", partno="1206B102K202NT">
+    trait has_designator_prefix<prefix="C">
+
+    # pins
+    pin 1
+    pin 2

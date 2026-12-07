@@ -1,0 +1,19 @@
+import has_designator_prefix
+import has_part_picked
+import is_atomic_part
+import is_auto_generated
+
+component Foshan_NationStar_Optoelectronics_NCD0603G1_package:
+    """LED"""
+
+    # This trait marks this file as auto-generated
+    # If you want to manually change it, remove the trait
+    trait is_auto_generated<system="ato_part", source="easyeda:C84267", date="2026-12-07T10:44:50.635209+00:00", checksum="6d3117ec871f54630d3759972e04d42cfd2af6edcf07f157212a4a72a857db90">
+
+    trait is_atomic_part<manufacturer="Foshan NationStar Optoelectronics", partnumber="NCD0603G1", footprint="LED0603-RD_1.kicad_mod", symbol="FC-D1608UGK-520D10.kicad_sym", model="LED0603-RD_1.STEP">
+    trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C84267", manufacturer="Foshan NationStar Optoelectronics", partno="NCD0603G1">
+    trait has_designator_prefix<prefix="LED">
+
+    # pins
+    signal A ~ pin 2
+    signal K ~ pin 1

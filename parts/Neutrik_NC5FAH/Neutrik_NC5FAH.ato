@@ -1,0 +1,23 @@
+import has_designator_prefix
+import has_part_picked
+import is_atomic_part
+import is_auto_generated
+
+component Neutrik_NC5FAH_package:
+    # This trait marks this file as auto-generated
+    # If you want to manually change it, remove the trait
+    trait is_auto_generated<system="ato_part", source="easyeda:C368501", date="2026-12-07T10:35:43.909953+00:00", checksum="0f1d5eaac80a59df959c53bd4dfc6169ceead4a04177488e44e15ed4f61c6a02">
+
+    trait is_atomic_part<manufacturer="Neutrik", partnumber="NC5FAH", footprint="CONN-TH_NC5FAH.kicad_mod", symbol="NC5FAH.kicad_sym", model="10">
+    trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C368501", manufacturer="Neutrik", partno="NC5FAH">
+    trait has_designator_prefix<prefix="PS">
+
+    # pins
+    pin 5
+    pin 4
+    pin 3
+    pin 2
+    pin 1
+    pin 6
+    pin 7
+    signal SIG_G ~ pin G

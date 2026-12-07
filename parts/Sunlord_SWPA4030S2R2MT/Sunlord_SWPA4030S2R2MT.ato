@@ -1,0 +1,19 @@
+import has_designator_prefix
+import has_part_picked
+import is_atomic_part
+import is_auto_generated
+
+component Sunlord_SWPA4030S2R2MT_package:
+    """2.2uH ±20%"""
+
+    # This trait marks this file as auto-generated
+    # If you want to manually change it, remove the trait
+    trait is_auto_generated<system="ato_part", source="easyeda:C36409", date="2026-12-07T10:11:45.355411+00:00", checksum="3e5c6aaeaa805fc42a1f1e6ab84b38e180daf7679b49afd7a83156579ba5c995">
+
+    trait is_atomic_part<manufacturer="Sunlord", partnumber="SWPA4030S2R2MT", footprint="IND-SMD_L4.0-W4.0_LQH44PN2R2MP0L.kicad_mod", symbol="SWPA4030S2R2MT.kicad_sym", model="IND-SMD_L4.0-W4.0-H1.65.STEP">
+    trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C36409", manufacturer="Sunlord", partno="SWPA4030S2R2MT">
+    trait has_designator_prefix<prefix="L">
+
+    # pins
+    pin 2
+    pin 1

@@ -1,0 +1,17 @@
+import has_designator_prefix
+import has_part_picked
+import is_atomic_part
+import is_auto_generated
+
+component Abracon_LLC_AOTA_B201610S3R3_101_T_package:
+    # This trait marks this file as auto-generated
+    # If you want to manually change it, remove the trait
+    trait is_auto_generated<system="ato_part", source="easyeda:C42411119", date="2026-12-07T10:11:28.143347+00:00", checksum="ccb22d02f1883f3c2d4c6d13f929891ffa8c141f8f40fbdc599bc65a66dd8126">
+
+    trait is_atomic_part<manufacturer="Abracon LLC", partnumber="AOTA-B201610S3R3-101-T", footprint="IND-SMD_L2.0-W1.6_AOTA-B201610S3R3-101-T.kicad_mod", symbol="AOTA-B201610S3R3-101-T.kicad_sym", model="IND-SMD_L2.0-W1.6_AOTA-B201610S3R3-101-T.STEP">
+    trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C42411119", manufacturer="Abracon LLC", partno="AOTA-B201610S3R3-101-T">
+    trait has_designator_prefix<prefix="L">
+
+    # pins
+    pin 2
+    pin 1

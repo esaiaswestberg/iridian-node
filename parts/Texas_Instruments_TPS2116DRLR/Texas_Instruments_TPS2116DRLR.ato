@@ -1,0 +1,23 @@
+import has_designator_prefix
+import has_part_picked
+import is_atomic_part
+import is_auto_generated
+
+component Texas_Instruments_TPS2116DRLR_package:
+    # This trait marks this file as auto-generated
+    # If you want to manually change it, remove the trait
+    trait is_auto_generated<system="ato_part", source="easyeda:C3235557", date="2026-12-07T10:11:14.537678+00:00", checksum="d510ae9011669e4a3856306406c026839a73984b3191b5750dab7754b93c8480">
+
+    trait is_atomic_part<manufacturer="Texas Instruments", partnumber="TPS2116DRLR", footprint="SOT-583-8_L2.1-W1.6-P0.50-LS1.6-BL.kicad_mod", symbol="TPS2116DRLR.kicad_sym", model="SOT-583-8_L2.1-W1.6-P0.50-LS1.6-BL.step">
+    trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C3235557", manufacturer="Texas Instruments", partno="TPS2116DRLR">
+    trait has_designator_prefix<prefix="U">
+
+    # pins
+    signal GND ~ pin 1
+    signal MODE ~ pin 5
+    signal PR1 ~ pin 4
+    signal ST ~ pin 8
+    signal VIN1 ~ pin 3
+    signal VIN2 ~ pin 6
+    signal VOUT ~ pin 2
+    VOUT ~ pin 7

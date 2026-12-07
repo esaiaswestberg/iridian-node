@@ -340,3 +340,18 @@ The main nets now have fixed names in `main.ato` (`GND`, `CHASSIS`, `P3V3`, `GND
 Plug-in current on USB, the PoE → USB handover, RDM bias margin, 3.3 V regulator stability, LED brightness, heat. Strict USB 2.0 compliance (suspend current, inrush) is not a v1 goal.
 
 Left out for v1: a fuse or eFuse on VBUS, higher-power bias resistors, a separate receiver-enable pin, series damping resistors on the Ethernet SPI lines, a bleed resistor on the PoE output, stitching capacitors across the isolation gap, bonding the chassis at the mounting holes.
+
+## Pre-order checks after the rework (2026-12-07)
+
+| Check | Result |
+| --- | --- |
+| TPS22919DCKR footprint against TI drawing DCK0006A | Pin numbering and 0.65 mm pitch match. Pads are 0.42 × 0.6 mm at ±0.95 mm; TI's example is 0.4 × 0.9 mm at ±1.1 mm. The pads cover the lead feet (toe 0.05–0.35 mm) |
+| X322525MOB4SI footprint against YXC's YSX321SL sheet | Exact match: pads 1.4 × 1.2 mm, 0.8 mm and 0.5 mm gaps; crystal on pads 1 and 3 (diagonal), pads 2 and 4 ground. The sheet covers the whole series; the 12 pF load is from the part number as JLCPCB lists it. ESR 50 Ω max at 25 MHz |
+| BLM15HD182SN1D footprint against Murata's reference specification | Body 1.0 × 0.5 mm, electrodes 0.25 mm. Murata's land: 0.5 mm wide, 0.4 mm gap, 1.2–1.4 mm overall. Ours: 0.54 mm wide, 0.3 mm gap, 1.38 mm overall. Fine. Also confirmed: 1800 Ω at 100 MHz, 2700 Ω at 1 GHz, 200 mA, 2.2 Ω max |
+| SMF5.0A footprint against MDD's sheet | Suggested pads 1.2 × 1.2 mm, 2.0 mm gap, 4.4 mm overall. Ours: 1.2 × 1.2 mm, 2.06 mm gap, 4.46 mm overall. Fine. The sheet marks polarity on the body but does not number the pads; pad 1 = cathode follows the JLCPCB library footprint. Check the diode's direction in the placement preview (cathode towards VBUS) |
+| JLCPCB stock | TPS22919DCKR 38 929, BLM15HD182SN1D 184 682, SMF5.0A 406 322, X322525MOB4SI 334 136 (Basic), 12.4 kΩ C11692 344 596, 1 nF 2 kV C9196 1 601 423 (Basic), 1 MΩ 1206 C17927 2 083 002 (Basic). The switch, bead, TVS and 12.4 kΩ are Extended parts |
+| Routing of ports 1–3 | Looked over on the top and bottom layers: bead wiring, pin 11–14 link and switched supply as intended, nothing in the isolation gap |
+| Manufacturing files (`ato build -t mfg-data`) | Gerbers for 4 copper layers, drill files, parts list (59 lines) and placement file (228 placements) are generated in `build/builds/default/`. Every part in the parts list has a placement. The five unfitted pads (C91, C93, C95, C97, C99) are in the placement file but not in the parts list, so JLCPCB will show them as unmatched: leave them unplaced |
+
+The `mfg-data` build rewrites some text angles in the board file (90° → 270°). That change is not kept.
+

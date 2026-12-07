@@ -1,7 +1,7 @@
 (kicad_symbol_lib
 	(version 20241229)
 	(generator "faebryk_convert")
-	(symbol "X322525MRB4SI"
+	(symbol "X322525MOB4SI"
 		(property "Reference" "X"
 			(id 0)
 			(at 0 7.62 0)
@@ -11,7 +11,7 @@
 				)
 			)
 		)
-		(property "Value" "X322525MRB4SI"
+		(property "Value" "X322525MOB4SI"
 			(id 1)
 			(at 0 -7.62 0)
 			(effects
@@ -20,7 +20,7 @@
 				)
 			)
 		)
-		(property "Footprint" "C70593:OSC-SMD_4P-L3.2-W2.5-BL_SIT8008BI"
+		(property "Footprint" "C9006:CRYSTAL-SMD_4P-L3.2-W2.5-BL"
 			(id 2)
 			(at 0 -10.16 0)
 			(effects
@@ -29,7 +29,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://lcsc.com/product-detail/SMD-Crystals_YSX321SL-25MHZ-18PF-10PPM-40-85_C70593.html"
+		(property "Datasheet" "https://lcsc.com/product-detail/SMD-Crystals_YSX321SL-25MHZ-12PF-10PPM-40-85_C9006.html"
 			(id 3)
 			(at 0 -12.7 0)
 			(effects
@@ -38,7 +38,7 @@
 				)
 			)
 		)
-		(property "LCSC Part" "C70593"
+		(property "LCSC Part" "C9006"
 			(id 5)
 			(at 0 -15.24 0)
 			(effects
@@ -49,7 +49,7 @@
 		)
 		(in_bom yes)
 		(on_board yes)
-		(symbol "X322525MRB4SI_0_1"
+		(symbol "X322525MOB4SI_0_1"
 			(polyline
 				(stroke
 					(width 0)

@@ -47,13 +47,13 @@ The RP2350 sits between the two host links and the five ports. Each port has its
 
 | Block | Candidate part | Why |
 | --- | --- | --- |
-| Processor | RP2350B (QFN-80, 48 GPIOs) with 16 MB W25Q128 flash | PIO drives five DMX lines in hardware; flash holds two firmware images and the web page. The design uses 32 GPIOs, two more than the RP2350A has |
+| Processor | RP2350B (QFN-80, 48 GPIOs) with 16 MB W25Q128 flash | PIO drives five DMX lines in hardware; flash holds two firmware images and the web page. The design uses 38 GPIOs, eight more than the RP2350A has |
 | Ethernet | WIZnet W5500, Link-PP LPJG0926HENL RJ45 jack with PoE magnetics | Hardware TCP/IP stack, proven in open-source Art-Net nodes. The jack brings out the four raw PoE connections the module needs |
 | PoE | SDAPO DP9700-5V module, 5 V 2 A out, rectifiers built in | Isolated, and in JLCPCB stock so they can fit it. Its datasheet is thin, so PoE is unproven until the first board; a 0 Ω link lets the module be disconnected, leaving a USB-powered board |
-| Power path | TPS2116 power mux, 3.3 V buck regulator | Switches cleanly between USB and PoE 5 V |
-| DMX ports | ADM2587E isolated RS-485 on the 3.3 V rail, SM712 TVS, Neutrik NC5FAH XLR | Built-in isolated supply per port; half-duplex for RDM. On 3.3 V because the chip's logic inputs need 70 % of its supply, which a 3.3 V processor cannot reach at 5 V |
+| Power path | TPS2116 power mux, 3.3 V buck regulator | Switches cleanly between USB and PoE 5 V. PoE is used whenever its 5 V is above about 3.7 V |
+| DMX ports | ADM2587E isolated RS-485 on the 3.3 V rail, SM712 TVS, Neutrik NC5FAH XLR, a TPS22919 power switch per port | Built-in isolated supply per port; half-duplex for RDM. Each port's supply is switched and off by default, so firmware turns on only as many ports as the power source allows. Two ferrite beads per port filter the isolated supply, as the ADM2587E datasheet recommends for radio emissions. On 3.3 V because the chip's logic inputs need 70 % of its supply, which a 3.3 V processor cannot reach at 5 V |
 | RDM line | Bias and termination network per ANSI E1.20: 330 Ω / 150 Ω / 330 Ω | RDM requires the controller to bias the line. Values are scaled for the 3.3 V isolated supply |
-| USB | USB-C receptacle, USBLC6-2 ESD protection on the data and CC lines | Native USB on the RP2350; ESD protection for CE. The CC lines go to two ADC inputs so firmware can read the offered current |
+| USB | USB-C receptacle, USBLC6-2 ESD protection on the data and CC lines, SMF5.0A TVS diode on VBUS | Native USB on the RP2350; ESD protection for CE. The CC lines go to two ADC inputs so firmware can read the offered current, and a third ADC input reads the VBUS voltage (halved) |
 | MAC address | 24AA02E48 EEPROM | Pre-assigned, globally unique MAC |
 | Display | 0.96 inch SSD1306 OLED module, 128×64, I²C, on a Qwiic / STEMMA QT connector or a 4-pin socket (GND, VCC, SCL, SDA) | Common and cheap, and plugs in without soldering. Reference module: Soldered 333099 |
 
@@ -78,8 +78,8 @@ The first firmware goes in over the same USB-C port. With blank flash, the RP235
 - A BOOTSEL button that pulls the flash chip-select low during reset, so a board with bad firmware can be forced back into USB boot mode.
 - A RESET button on the RP2350's RUN pin.
 - A 3-pin SWD header (SWCLK, SWDIO, GND) for debugging and as a second way in.
-- Test pads on 3.3 V, GND and the USB data lines, for checking boards on arrival.
-- A blank board must start safely from a 0.5 A USB port: the DMX drivers stay disabled until firmware enables them (a pull-down on every driver-enable pin). The transceivers' isolated supplies still run with the drivers off, and the datasheet gives no current for that state, so this must be measured on the first board.
+- Test pads on 3.3 V, GND, the USB data lines, VBUS, the 5 V rail and the PoE output, for checking boards on arrival.
+- A blank board must start safely from a 0.5 A USB port: every DMX port has its own power switch that is off until firmware turns it on (a pull-down on every enable pin), and the DMX drivers stay disabled as well (a pull-down on every driver-enable pin). The W5500 is held in reset and deselected by resistors until firmware takes over. With all ports off, only the processor, flash and the idle W5500 draw current.
 
 ## Manufacturing, verification and compliance
 
@@ -106,7 +106,7 @@ CE marking is not done for v1, but the design follows the rules it will need: th
 
 ## Power budget and decisions
 
-Worst-case draw is about 0.54 A at 5 V in USB mode and 0.63 A in Ethernet mode. That fits a 1.5 A USB-C port and the PoE module, but not a 0.5 A USB 2 port.
+Typical draw with all five ports on is about 0.54 A at 5 V in USB mode and 0.63 A in Ethernet mode (the ADM2587E datasheet gives typical figures only at 3.3 V, so measure the real maximum on the first boards). That fits a 1.5 A USB-C port and the PoE module, but not a 0.5 A USB 2 port. Each port can be switched off, at about 90 mA per port at the 5 V rail, so firmware can run fewer ports from a weaker source.
 
 Everything runs from the 3.3 V rail, through a buck regulator taken as 90 % efficient. The table gives each load as current drawn from the 5 V rail.
 
@@ -123,7 +123,7 @@ The 3.3 V regulator (TLV62569, 2 A) carries about 0.86 A at worst.
 
 With RDM the controller end of the line is terminated too, so the load is close to the datasheet's 54 Ω case.
 
-- **USB power:** the board needs a USB-C source that offers 1.5 A. Firmware reads the advertised current and warns on the OLED and in our software when only 0.5 A is offered.
+- **USB power:** for all five ports the board needs a USB-C source that offers 1.5 A. Firmware reads the advertised current, turns on only the ports the source can feed, and warns on the OLED and in our software when only 0.5 A is offered.
 - **Ethernet power:** Ethernet mode runs from PoE or from USB-C. With both connected, the board runs from PoE.
 - **Layout:** about 125 × 90 mm. Five [Neutrik NC5FAH](https://neutrik.com/product/nc5fah) XLRs sit at 23 mm centres on the front edge; USB-C and RJ45 go on the back. The status LEDs are in a row behind the port circuits (about 43 mm from the front edge), and the OLED is a plug-in module on its socket or on a Qwiic cable. An enclosure would need light pipes or a window for the LEDs and would carry the OLED in its front panel. The NC5FAH is used because JLCPCB does not list its successor, the NC5FAH1; check that the two share a footprint before a later switch. The PoE module takes 56 × 19 mm of board, so the 125 × 90 mm outline is to be confirmed in layout.
 - **OLED:** 0.96 inch SSD1306 module at I²C address 0x3C, on the Qwiic connector (keyed, 3.3 V) or the 4-pin socket. For the socket, check the module's pin order (GND, VCC, SCL, SDA) first; some swap GND and VCC. Fit one display only.

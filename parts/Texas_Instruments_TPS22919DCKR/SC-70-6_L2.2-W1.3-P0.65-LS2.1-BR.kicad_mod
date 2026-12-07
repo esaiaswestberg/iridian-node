@@ -1,0 +1,137 @@
+(footprint "Texas_Instruments_TPS22919DCKR:SC-70-6_L2.2-W1.3-P0.65-LS2.1-BR"
+	(version 20241229)
+	(generator "faebryk_convert")
+	(generator_version "v5")
+	(layer "F.Cu")
+	(tedit "5DC5F6A4")
+	(uuid "e43661b2-f2be-47f5-8dd2-ec301beca107")
+	(property "Reference" "REF**"
+		(at 0 -4.65)
+		(layer "F.SilkS")
+		(uuid "4d5ae160-d91e-467b-a2b5-c79d27ed479d")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "SC-70-6_L2.2-W1.3-P0.65-LS2.1-BR"
+		(at 0 4.65)
+		(layer "F.Fab")
+		(uuid "1e4de137-2007-4ad8-b2b0-e03eb18dce0a")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(fp_circle
+		(center 1.37 0.64)
+		(end 1.47 0.64)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(layer "Cmts.User")
+		(locked no)
+		(uuid "a0475367-bbed-43b7-8f93-189fca2afcd7")
+	)
+	(fp_circle
+		(center 1.05 1.1)
+		(end 1.08 1.1)
+		(stroke
+			(width 0.06)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(locked no)
+		(uuid "71b73933-1b05-4f05-858f-2a8ac07b634a")
+	)
+	(fp_line
+		(start -0.7 1.1)
+		(end 0.7 1.1)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(layers "F.SilkS")
+		(locked no)
+		(uuid "1c42c9e9-e894-4f22-be95-e1b03f1bf624")
+	)
+	(fp_line
+		(start -0.7 -1.1)
+		(end 0.7 -1.1)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(layers "F.SilkS")
+		(locked no)
+		(uuid "e8699962-b1a5-44d8-abbc-f793746cb839")
+	)
+	(fp_arc
+		(start 1.1 1.09)
+		(mid 1.0850129 1.3303126)
+		(end 1.0899656 1.0895841)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(locked no)
+		(uuid "190eda28-9ed2-48ac-9324-dde6ba2a1d7b")
+	)
+	(pad "6" smd rect
+		(at -0.95 0.65 -90)
+		(size 0.42 0.6)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(uuid "515bfa50-bca5-4c71-84fa-3867930df712")
+	)
+	(pad "5" smd rect
+		(at -0.95 0 -90)
+		(size 0.42 0.6)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(uuid "2632f537-7cfc-466b-9b7d-65a57fa9d0b5")
+	)
+	(pad "4" smd rect
+		(at -0.95 -0.65 -90)
+		(size 0.42 0.6)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(uuid "3bede104-bb0a-4eed-8be9-dce1c5ccfc7d")
+	)
+	(pad "3" smd rect
+		(at 0.95 -0.65 90)
+		(size 0.42 0.6)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(uuid "2010524b-c216-43cd-95e5-d3ef19713a1c")
+	)
+	(pad "2" smd rect
+		(at 0.95 0 90)
+		(size 0.42 0.6)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(uuid "6c1cff4b-32c0-4aa3-a489-c435c2ef9a36")
+	)
+	(pad "1" smd rect
+		(at 0.95 0.65 90)
+		(size 0.42 0.6)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(uuid "47da6203-6915-413c-a800-c130148b9bc5")
+	)
+	(model "${KIPRJMOD}/../../parts/Texas_Instruments_TPS22919DCKR/SC-70-6_L2.0-W1.3-H1.0-P0.65.step"
+		(offset
+			(xyz 0 0 -0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+	(embedded_fonts no)
+)

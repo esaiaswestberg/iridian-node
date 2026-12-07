@@ -1,12 +1,12 @@
 import has_designator_prefix
 import has_part_picked
 import is_atomic_part
-import is_auto_generated
 
 component Analog_Devices_ADM2587EBRWZ_REEL7_package:
-    # This trait marks this file as auto-generated
-    # If you want to manually change it, remove the trait
-    trait is_auto_generated<system="ato_part", source="easyeda:C12081", date="2026-12-07T10:35:38.874670+00:00", checksum="02e952fc63db28bbb8c53fd3d30bd023af1135290e7820b7f810a567040aabcb">
+    # Edited by hand (no longer auto-generated): the datasheet (Rev. H, pin
+    # table and figure 35) splits the bus-side ground pins. Pins 11 and 14 are
+    # the isolated DC-DC converter's ground and must reach the bus-side ground
+    # (pins 16 and 20) only through a ferrite bead.
 
     trait is_atomic_part<manufacturer="Analog Devices", partnumber="ADM2587EBRWZ-REEL7", footprint="SOIC-20_L13.0-W7.6-P1.27-LS10.3-BL.kicad_mod", symbol="ADM2587EBRWZ-REEL7.kicad_sym", model="SOIC-20_L12.8-W7.5-H2.7-LS10.3-P1.27.step">
     trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C12081", manufacturer="Analog Devices", partno="ADM2587EBRWZ-REEL7">
@@ -20,9 +20,9 @@ component Analog_Devices_ADM2587EBRWZ_REEL7_package:
     GND1 ~ pin 3
     GND1 ~ pin 9
     GND1 ~ pin 10
-    signal GND2 ~ pin 11
-    GND2 ~ pin 14
-    GND2 ~ pin 16
+    signal GND2_CONV ~ pin 11
+    GND2_CONV ~ pin 14
+    signal GND2 ~ pin 16
     GND2 ~ pin 20
     signal RXD ~ pin 4
     signal TXD ~ pin 7

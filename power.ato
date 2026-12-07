@@ -15,8 +15,10 @@ import Resistor
 # Passives are pinned to JLCPCB part numbers with lcsc_id: the parts picker
 # in atopile 0.15.9 ignores the requested package size. Sizes and ratings:
 #   resistors 0402 1 % (C27009 453 k is the only non-Basic one)
-#   1 uF 0402 25 V, 4.7/10/22 uF 0805 25 V X5R, 4.7 nF 0603 50 V X7R, 6.8 pF 0402 C0G
+#   1 uF 0402 25 V, 4.7/10/22 uF 0805 25 V X5R, 6.8 pF 0402 C0G
+#   shield network: 1 nF 2 kV 1206 (C9196), 1 M 1206 200 V (C17927)
 
+from "parts/UNI_ROYAL_1206W4F1004T5E/UNI_ROYAL_1206W4F1004T5E.ato" import UNI_ROYAL_1206W4F1004T5E_package
 from "parts/Korean_Hroparts_Elec_TYPE_C_31_M_12/Korean_Hroparts_Elec_TYPE_C_31_M_12.ato" import Korean_Hroparts_Elec_TYPE_C_31_M_12_package
 from "parts/STMicroelectronics_USBLC6_2SC6/STMicroelectronics_USBLC6_2SC6.ato" import STMicroelectronics_USBLC6_2SC6_package
 from "parts/SDAPO_DP9700_5V/SDAPO_DP9700_5V.ato" import SDAPO_DP9700_5V_package
@@ -25,6 +27,8 @@ from "parts/UNI_ROYAL_1206W4F0000T5E/UNI_ROYAL_1206W4F0000T5E.ato" import UNI_RO
 from "parts/Texas_Instruments_TPS2116DRLR/Texas_Instruments_TPS2116DRLR.ato" import Texas_Instruments_TPS2116DRLR_package
 from "parts/Texas_Instruments_TLV62569DBVR/Texas_Instruments_TLV62569DBVR.ato" import Texas_Instruments_TLV62569DBVR_package
 from "parts/Sunlord_SWPA4030S2R2MT/Sunlord_SWPA4030S2R2MT.ato" import Sunlord_SWPA4030S2R2MT_package
+from "parts/MDD_SMF5_0A/MDD_SMF5_0A.ato" import MDD_SMF5_0A_package
+from "parts/TestPad_1mm5/TestPad_1mm5.ato" import TestPad_1mm5
 
 
 module UsbCInput:
@@ -37,6 +41,9 @@ module UsbCInput:
       MCU can read the source's current advertisement with its ADC
       (vRd: < 0.61 V default, 0.70-1.16 V = 1.5 A, 1.31-2.04 V = 3 A).
     - ESD protection on D+/D- and on CC1/CC2, placed at the connector.
+    - A 5 V TVS diode on VBUS clamps plug-in spikes and static.
+    - vbus_sense: VBUS / 2 for an RP2350 ADC input, so firmware can tell
+      whether a USB supply is plugged in while the board runs from PoE.
     - D+/D- leave this module untouched apart from the ESD diodes; they
       must go straight to the RP2350.
     """
@@ -46,6 +53,7 @@ module UsbCInput:
     signal dm
     signal cc1_sense
     signal cc2_sense
+    signal vbus_sense
 
     connector = new Korean_Hroparts_Elec_TYPE_C_31_M_12_package
     connector.VBUS ~ vbus.hv
@@ -66,14 +74,16 @@ module UsbCInput:
     esd_data.2 ~ vbus.lv
     esd_data.5 ~ vbus.hv
 
-    # ESD on the CC lines
+    # ESD on the CC lines. Pin 5 (the clamp rail) is left unconnected on
+    # purpose: tied to VBUS, the diodes from the CC pins to pin 5 would let
+    # a powered CC line (a source's pull-up, up to 5 V) leak into our VBUS
+    # while VBUS is off. The pin's own internal diode still clamps.
     esd_cc = new STMicroelectronics_USBLC6_2SC6_package
     esd_cc.1 ~ connector.CC1
     esd_cc.6 ~ connector.CC1
     esd_cc.3 ~ connector.CC2
     esd_cc.4 ~ connector.CC2
     esd_cc.2 ~ vbus.lv
-    esd_cc.5 ~ vbus.hv
 
     # Rd pull-downs: identify the board as a sink
     rd_cc1 = new Resistor
@@ -105,16 +115,37 @@ module UsbCInput:
     c_vbus.lcsc_id = "C1779"
     vbus.hv ~> c_vbus ~> vbus.lv
 
-    # Connector shell to ground through 1 M || 4.7 nF (EMC)
-    r_shield = new Resistor
-    r_shield.resistance = 1Mohm +/- 1%
-    r_shield.lcsc_id = "C26083"
-    connector.EH ~> r_shield ~> vbus.lv
+    # VBUS clamp: SMF5.0A (5 V stand-off, breaks down at 6.4 V or more)
+    tvs_vbus = new MDD_SMF5_0A_package
+    tvs_vbus.C ~ vbus.hv
+    tvs_vbus.A ~ vbus.lv
+
+    # VBUS / 2 to the ADC: 2.75 V at the 5.5 V maximum. The 10 k series
+    # resistance also limits the current into the RP2350 if VBUS is ever
+    # far too high.
+    r_vbus_top = new Resistor
+    r_vbus_top.resistance = 10kohm +/- 1%
+    r_vbus_top.lcsc_id = "C25744"
+    vbus.hv ~> r_vbus_top ~> vbus_sense
+
+    r_vbus_bottom = new Resistor
+    r_vbus_bottom.resistance = 10kohm +/- 1%
+    r_vbus_bottom.lcsc_id = "C25744"
+    vbus_sense ~> r_vbus_bottom ~> vbus.lv
+
+    # Connector shell to ground through 1 M || 1 nF / 2 kV, both 1206:
+    # the same network as on the Ethernet jack and XLR shells.
+    r_shield = new UNI_ROYAL_1206W4F1004T5E_package
+    r_shield.1 ~ connector.EH
+    r_shield.2 ~ vbus.lv
 
     c_shield = new Capacitor
-    c_shield.capacitance = 4.7nF +/- 10%
-    c_shield.lcsc_id = "C53987"
+    c_shield.capacitance = 1nF +/- 10%
+    c_shield.lcsc_id = "C9196"
     connector.EH ~> c_shield ~> vbus.lv
+
+    tp_vbus = new TestPad_1mm5
+    tp_vbus.contact ~ vbus.hv
 
 
 module PoeInput:
@@ -167,6 +198,9 @@ module PoeInput:
     c_out.lcsc_id = "C15850"
     power_out.hv ~> c_out ~> power_out.lv
 
+    tp_poe = new TestPad_1mm5
+    tp_poe.contact ~ power_out.hv
+
 
 module PowerMux:
     """
@@ -174,12 +208,14 @@ module PowerMux:
 
     VIN1 = PoE 5 V (priority), VIN2 = USB-C VBUS (fallback). MODE is tied
     to VIN1 and PR1 sees VIN1 through a divider: PoE is used whenever it
-    is above about 4.3 V (VREF = 1.0 V x (33k + 10k) / 10k), otherwise
-    USB. The mux blocks reverse current, so neither source back-feeds the
+    is above about 3.7 V (VREF = 1.0 V x (33k + 12.4k) / 12.4k), otherwise
+    USB. (With 10 k the threshold was 4.3 V nominal and could reach 4.5 V
+    with tolerances: too close to a loaded 5 V PoE output.) The mux blocks reverse current, so neither source back-feeds the
     other. With no PoE, MODE and PR1 are both low and the mux passes VIN2.
 
-    ST is open drain: high (pulled up to 3.3 V) while PoE powers the
-    board, low on USB power.
+    ST is open drain: high (pulled up to 3.3 V) while the mux has
+    selected the PoE input, low while it has selected USB. It says which
+    input is selected, not that the supply behind it is healthy.
     """
 
     power_poe = new ElectricPower
@@ -206,8 +242,8 @@ module PowerMux:
     power_poe.hv ~> r_pr1_top ~> ic.PR1
 
     r_pr1_bottom = new Resistor
-    r_pr1_bottom.resistance = 10kohm +/- 1%
-    r_pr1_bottom.lcsc_id = "C25744"
+    r_pr1_bottom.resistance = 12.4kohm +/- 1%
+    r_pr1_bottom.lcsc_id = "C11692"
     ic.PR1 ~> r_pr1_bottom ~> power_out.lv
 
     # Status output
@@ -241,14 +277,19 @@ module PowerMux:
     c_out_b.lcsc_id = "C45783"
     power_out.hv ~> c_out_b ~> power_out.lv
 
+    tp_5v = new TestPad_1mm5
+    tp_5v.contact ~ power_out.hv
+
 
 module Buck3V3:
     """
     5 V to 3.3 V synchronous buck: TLV62569 (2 A, 1.5 MHz).
 
     The 3.3 V rail carries the five ADM2587E ports (125 mA each into
-    54 ohm), the W5500 (132 mA), RP2350 + flash, OLED and LEDs: about
-    0.9 A worst case against the 2 A rating.
+    54 ohm is the datasheet's typical figure; it gives no maximum at
+    3.3 V), the W5500 (132 mA), RP2350 + flash, OLED and LEDs: about
+    0.9 A typical with everything on, against the 2 A rating. Measure
+    the real figure on the first boards.
     VOUT = 0.6 V x (1 + 453k / 100k) = 3.32 V.
     """
 
@@ -291,6 +332,8 @@ module Buck3V3:
     c_ff.capacitance = 6.8pF +/- 10%
     c_ff.lcsc_id = "C1576"
     power_out.hv ~> c_ff ~> ic.FB
+    signal fb ~ ic.FB
+    fb.override_net_name = "BUCK_FB"
 
 
 module Power:
@@ -301,15 +344,17 @@ module Power:
     - cc1_sense / cc2_sense: CC voltages for two RP2350 ADC inputs
     - poe_va1 / poe_va2 / poe_vb1 / poe_vb2: raw PoE connections from the
       RJ45 jack (data-pair centre taps and spare pairs)
-    - power_5v: muxed 5 V rail (DMX port supplies)
-    - power_3v3: logic rail
-    - poe_active: high when PoE powers the board, low on USB
+    - vbus_sense: VBUS / 2 for an RP2350 ADC input
+    - power_5v: muxed 5 V rail (feeds only the 3.3 V buck)
+    - power_3v3: logic rail, also the supply of the DMX ports
+    - poe_active: high when the mux has selected PoE, low when USB
     """
 
     signal usb_d_p
     signal usb_d_n
     signal cc1_sense
     signal cc2_sense
+    signal vbus_sense
     signal poe_va1
     signal poe_va2
     signal poe_vb1
@@ -327,6 +372,7 @@ module Power:
     usb.dm ~ usb_d_n
     usb.cc1_sense ~ cc1_sense
     usb.cc2_sense ~ cc2_sense
+    usb.vbus_sense ~ vbus_sense
 
     poe.va1 ~ poe_va1
     poe.va2 ~ poe_va2

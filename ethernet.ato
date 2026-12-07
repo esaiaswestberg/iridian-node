@@ -11,9 +11,10 @@ import Capacitor
 import ElectricPower
 import Resistor
 
+from "parts/UNI_ROYAL_1206W4F1004T5E/UNI_ROYAL_1206W4F1004T5E.ato" import UNI_ROYAL_1206W4F1004T5E_package
 from "parts/WIZNET_W5500/WIZNET_W5500.ato" import WIZNET_W5500_package
 from "parts/Link_PP_Intl_Technology_LPJG0926HENL/Link_PP_Intl_Technology_LPJG0926HENL.ato" import Link_PP_Intl_Technology_LPJG0926HENL_package
-from "parts/YXC_Crystal_Oscillators_X322525MRB4SI/YXC_Crystal_Oscillators_X322525MRB4SI.ato" import YXC_Crystal_Oscillators_X322525MRB4SI_package
+from "parts/YXC_Crystal_Oscillators_X322525MOB4SI/YXC_Crystal_Oscillators_X322525MOB4SI.ato" import YXC_Crystal_Oscillators_X322525MOB4SI_package
 from "parts/Murata_Electronics_BLM18PG121SN1D/Murata_Electronics_BLM18PG121SN1D.ato" import Murata_Electronics_BLM18PG121SN1D_package
 from "parts/Microchip_Tech_24AA02E48T_I_OT/Microchip_Tech_24AA02E48T_I_OT.ato" import Microchip_Tech_24AA02E48T_I_OT_package
 
@@ -21,7 +22,7 @@ from "parts/Microchip_Tech_24AA02E48T_I_OT/Microchip_Tech_24AA02E48T_I_OT.ato" i
 #   C1525 100 nF 0402   C15195 10 nF 0402   C1532 22 nF 0402   C93654 6.8 nF 0402
 #   C1549 18 pF 0402    C23733 4.7 uF 0402  C15850 10 uF 0805  C9196 1 nF 2 kV 1206
 #   C25120 49.9 R       C25077 10 R         C11692 12.4 k      C26083 1 M
-#   C25104 330 R (all 0402 1 %)             C14709 ferrite bead 120 R @ 100 MHz 0603
+#   C25104 330 R (all 0402 1 %)  C17927 1 M 1206             C14709 ferrite bead 120 R @ 100 MHz 0603
 
 
 module EthDecoupling100n:
@@ -115,7 +116,10 @@ module EthernetW5500:
     # auto-negotiation enabled".
 
     # --- 25 MHz crystal: 18 pF load capacitors, 1 M across ----------------
-    xtal = new YXC_Crystal_Oscillators_X322525MRB4SI_package
+    # X322525MOB4SI is the 12 pF load version: two 18 pF capacitors in
+    # series are 9 pF, plus about 3 pF of pin and trace capacitance = 12 pF.
+    # (The 20 pF version fitted before would have run about 40 ppm fast.)
+    xtal = new YXC_Crystal_Oscillators_X322525MOB4SI_package
     xtal.GND ~ gnd
     ic.XI_CLKIN ~ xtal.OSC1
     ic.XO ~ xtal.OSC2
@@ -143,8 +147,22 @@ module EthernetW5500:
     ic.INTn ~ int_n
     ic.RSTn ~ rst_n
 
+    # While the RP2350 is in reset or boot mode its pins float. Hold the
+    # W5500 deselected (it must not answer on the shared SPI pins) and in
+    # reset until firmware takes over.
+    r_cs = new Resistor
+    r_cs.resistance = 10kohm +/- 1%
+    r_cs.lcsc_id = "C25744"
+    power_3v3.hv ~> r_cs ~> cs_n
+
+    r_rst = new Resistor
+    r_rst.resistance = 4.7kohm +/- 1%
+    r_rst.lcsc_id = "C25900"
+    rst_n ~> r_rst ~> gnd
+
     # --- RJ45 jack with magnetics, LEDs and PoE centre taps ----------------
     # LPJG0926HENL (a gigabit jack; 10/100 uses pairs 1 and 2 only):
+    # (the jack is rated 0 to 70 degC: the board is for indoor use)
     #   chip side: TD1+/- = pins 1 / 2 (cable pins 1 / 2, our transmit pair)
     #              TD2+/- = pins 3 / 6 (cable pins 3 / 6, our receive pair)
     #              CT = pins 4 / 5 (chip-side centre taps, all joined)
@@ -244,18 +262,21 @@ module EthernetW5500:
     r_led_act.lcsc_id = "C25104"
     jack.18 ~> r_led_act ~> ic.ACTLED
 
-    # Shield to ground: 1 nF / 2 kV in parallel with 1 M
+    # Shield to ground: 1 nF / 2 kV in parallel with 1 M. Both are 1206:
+    # a 0402 resistor is only rated 50 V and would be the weak point next
+    # to a 2 kV capacitor (C17927 is rated 200 V).
     c_shield = new Capacitor
     c_shield.capacitance = 1nF +/- 10%
     c_shield.lcsc_id = "C9196"
     chassis ~> c_shield ~> gnd
 
-    r_shield = new Resistor
-    r_shield.resistance = 1Mohm +/- 1%
-    r_shield.lcsc_id = "C26083"
-    chassis ~> r_shield ~> gnd
+    r_shield = new UNI_ROYAL_1206W4F1004T5E_package
+    r_shield.1 ~ chassis
+    r_shield.2 ~ gnd
 
     # --- MAC address EEPROM (24AA02E48, EUI-48 pre-programmed) ------------
+    # It has no address pins and answers on every address from 0x50 to
+    # 0x57, so nothing else on this I2C bus may use that range.
     eeprom = new Microchip_Tech_24AA02E48T_I_OT_package
     eeprom.VCC ~ power_3v3.hv
     eeprom.VSS ~ gnd

@@ -1,0 +1,13 @@
+import has_designator_prefix
+import has_part_removed
+import is_atomic_part
+
+component CapPad_1206_unfitted:
+    """Empty 1206 capacitor footprint. Nothing is fitted (not in the BOM)."""
+
+    trait is_atomic_part<manufacturer="none", partnumber="CapPad_1206_unfitted", footprint="C1206.kicad_mod", symbol="CapPad.kicad_sym">
+    trait has_part_removed
+    trait has_designator_prefix<prefix="C">
+
+    pin 1
+    pin 2

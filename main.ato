@@ -9,9 +9,11 @@ GPIO map (RP2350B):
   GPIO24-25  I2C0 SDA, SCL (OLED, MAC EEPROM)
   GPIO26-30  Port status LEDs 1-5
   GPIO31     Mode switch (USB / Ethernet)
-  GPIO32     poe_active (high = running from PoE)
+  GPIO32     poe_active (high = power mux has selected PoE)
+  GPIO33-37  DMX port power enable 1-5 (high = on, pulled low)
   GPIO40-41  USB-C CC1 / CC2 sense (ADC0 / ADC1)
-  Free: GPIO15, 22, 23, 33-39, 42-47
+  GPIO42     VBUS / 2 sense (ADC2)
+  Free: GPIO15, 22, 23, 38, 39, 43-47
 """
 
 from "power.ato" import Power
@@ -27,6 +29,14 @@ module App:
 
     # Jack and XLR shells
     signal chassis
+    chassis.override_net_name = "CHASSIS"
+
+    # Fixed net names, so the layout's copper stays matched to the right
+    # nets when the design changes (atopile otherwise re-derives the names).
+    signal gnd ~ power.power_3v3.lv
+    gnd.override_net_name = "GND"
+    signal p3v3 ~ power.power_3v3.hv
+    p3v3.override_net_name = "P3V3"
 
     # Supply
     power.power_3v3 ~ mcu.power_3v3
@@ -39,6 +49,7 @@ module App:
     # USB-C current advertisement to the ADC
     power.cc1_sense ~ mcu.cc1_sense
     power.cc2_sense ~ mcu.cc2_sense
+    power.vbus_sense ~ mcu.ic.GPIO42_ADC2
 
     # Power source status
     power.poe_active ~ mcu.ic.GPIO32
@@ -66,6 +77,44 @@ module App:
     for port in dmx:
         port.power ~ power.power_3v3
         port.chassis ~ chassis
+
+    dmx[0].gnd_iso.override_net_name = "GND_ISO1"
+    dmx[0].viso.override_net_name = "VISO1"
+    dmx[0].viso_out.override_net_name = "VISO_OUT1"
+    dmx[0].gnd_conv.override_net_name = "GND_CONV1"
+    dmx[0].vcc.override_net_name = "VCC_DMX1"
+    dmx[0].en.override_net_name = "DMX_EN1"
+    dmx[1].gnd_iso.override_net_name = "GND_ISO2"
+    dmx[1].viso.override_net_name = "VISO2"
+    dmx[1].viso_out.override_net_name = "VISO_OUT2"
+    dmx[1].gnd_conv.override_net_name = "GND_CONV2"
+    dmx[1].vcc.override_net_name = "VCC_DMX2"
+    dmx[1].en.override_net_name = "DMX_EN2"
+    dmx[2].gnd_iso.override_net_name = "GND_ISO3"
+    dmx[2].viso.override_net_name = "VISO3"
+    dmx[2].viso_out.override_net_name = "VISO_OUT3"
+    dmx[2].gnd_conv.override_net_name = "GND_CONV3"
+    dmx[2].vcc.override_net_name = "VCC_DMX3"
+    dmx[2].en.override_net_name = "DMX_EN3"
+    dmx[3].gnd_iso.override_net_name = "GND_ISO4"
+    dmx[3].viso.override_net_name = "VISO4"
+    dmx[3].viso_out.override_net_name = "VISO_OUT4"
+    dmx[3].gnd_conv.override_net_name = "GND_CONV4"
+    dmx[3].vcc.override_net_name = "VCC_DMX4"
+    dmx[3].en.override_net_name = "DMX_EN4"
+    dmx[4].gnd_iso.override_net_name = "GND_ISO5"
+    dmx[4].viso.override_net_name = "VISO5"
+    dmx[4].viso_out.override_net_name = "VISO_OUT5"
+    dmx[4].gnd_conv.override_net_name = "GND_CONV5"
+    dmx[4].vcc.override_net_name = "VCC_DMX5"
+    dmx[4].en.override_net_name = "DMX_EN5"
+
+    # Port power switches: off until firmware turns them on
+    dmx[0].en ~ mcu.ic.GPIO33
+    dmx[1].en ~ mcu.ic.GPIO34
+    dmx[2].en ~ mcu.ic.GPIO35
+    dmx[3].en ~ mcu.ic.GPIO36
+    dmx[4].en ~ mcu.ic.GPIO37
 
     dmx[0].tx ~ mcu.ic.GPIO0
     dmx[0].dir ~ mcu.ic.GPIO1

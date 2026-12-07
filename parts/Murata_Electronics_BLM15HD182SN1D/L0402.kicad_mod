@@ -1,0 +1,66 @@
+(footprint "Murata_Electronics_BLM15HD182SN1D:L0402"
+	(version 20241229)
+	(generator "faebryk_convert")
+	(generator_version "v5")
+	(layer "F.Cu")
+	(tedit "5DC5F6A4")
+	(uuid "88d736ca-961e-4efd-ba78-f154cce3962c")
+	(property "Reference" "REF**"
+		(at 0 -4)
+		(layer "F.SilkS")
+		(uuid "afcf757e-d1a8-4b1b-a770-07c377a30075")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "L0402"
+		(at 0 4)
+		(layer "F.Fab")
+		(uuid "1d53c275-7f8c-4f77-aa33-6dc99a35c75b")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(fp_circle
+		(center -0.5 0.25)
+		(end -0.47 0.25)
+		(stroke
+			(width 0.06)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(locked no)
+		(uuid "938bd67e-8e77-49fb-af71-2d0dff2faa07")
+	)
+	(pad "2" smd rect
+		(at 0.42 0 0)
+		(size 0.54 0.54)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(uuid "c11a677d-fc5c-41e2-ab3a-370053e8ec03")
+	)
+	(pad "1" smd rect
+		(at -0.42 0 0)
+		(size 0.54 0.54)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(uuid "bf413953-23ae-46b1-9ff8-f2e7fba318fc")
+	)
+	(model "${KIPRJMOD}/../../parts/Murata_Electronics_BLM15HD182SN1D/L0402_L1.0-W0.5-H0.5_BEAD.step"
+		(offset
+			(xyz 0 0 -0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+	(embedded_fonts no)
+)

@@ -1,0 +1,66 @@
+(footprint "CapPad_1206_unfitted:C1206"
+	(version 20241229)
+	(generator "faebryk_convert")
+	(generator_version "v5")
+	(layer "F.Cu")
+	(tedit "5DC5F6A4")
+	(uuid "39cba134-f25c-467d-9b1d-e63b6904f3ce")
+	(property "Reference" "REF**"
+		(at 0 -4)
+		(layer "F.SilkS")
+		(uuid "60a7cdd9-c3f4-441a-8019-51789c0b5571")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "C1206"
+		(at 0 4)
+		(layer "F.Fab")
+		(uuid "34bf354f-5e7f-4981-9e27-865e3363e3b6")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(fp_circle
+		(center -1.6 0.8)
+		(end -1.57 0.8)
+		(stroke
+			(width 0.06)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(locked no)
+		(uuid "c99a7067-9015-4b55-83fe-87c2b1ad099e")
+	)
+	(pad "2" smd rect
+		(at 1.59 0 0)
+		(size 1.49 1.73)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(uuid "adc338c2-5ea9-45c9-bb84-4961d76f47f1")
+	)
+	(pad "1" smd rect
+		(at -1.59 0 0)
+		(size 1.49 1.73)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(uuid "f2f07124-d4c6-4aa1-b53f-0b2d9c211c38")
+	)
+	(model "${KIPRJMOD}/../../parts/CapPad_1206_unfitted/C1206_L3.2-W1.6-H1.3.step"
+		(offset
+			(xyz 0 0 -0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+	(embedded_fonts no)
+)

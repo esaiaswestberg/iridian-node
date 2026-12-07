@@ -2,7 +2,9 @@
 One isolated DMX512-A / RDM output port. Instantiated five times in main.ato.
 
 ADM2587E (isolated RS-485 with its own isolated supply), SM712 line
-protection, RDM line bias and termination, 5-pin XLR.
+protection, RDM line bias and termination, 5-pin XLR. A load switch
+(TPS22919) on the 3.3 V supply keeps the whole port off until firmware
+turns it on.
 
 Everything on the bus side of the ADM2587E (pins 11-20, the SM712, the
 bias network and XLR pins 1-3) belongs to this port's own isolated ground
@@ -17,10 +19,14 @@ import Resistor
 from "parts/Analog_Devices_ADM2587EBRWZ_REEL7/Analog_Devices_ADM2587EBRWZ_REEL7.ato" import Analog_Devices_ADM2587EBRWZ_REEL7_package
 from "parts/SEMTECH_SM712_TCT/SEMTECH_SM712_TCT.ato" import SEMTECH_SM712_TCT_package
 from "parts/Neutrik_NC5FAH/Neutrik_NC5FAH.ato" import Neutrik_NC5FAH_package
+from "parts/Texas_Instruments_TPS22919DCKR/Texas_Instruments_TPS22919DCKR.ato" import Texas_Instruments_TPS22919DCKR_package
+from "parts/Murata_Electronics_BLM15HD182SN1D/Murata_Electronics_BLM15HD182SN1D.ato" import Murata_Electronics_BLM15HD182SN1D_package
+from "parts/CapPad_1206_unfitted/CapPad_1206_unfitted.ato" import CapPad_1206_unfitted
 
 # Passives are pinned to JLCPCB part numbers with lcsc_id (see power.ato).
 #   C1525 100 nF 0402   C15195 10 nF 0402   C15850 10 uF 0805
 #   C25744 10 k 0402    C25900 4.7 k 0402   C23138 330 R 0603   C17471 150 R 0805
+#   C11702 1 k 0402     C52923 1 uF 0402
 
 
 module DmxPort:
@@ -33,6 +39,10 @@ module DmxPort:
     - rx: received data (RDM replies); pulled high while the receiver is off
     - dir: high = drive the line, low = listen. Pulled low, so the driver
       stays off until firmware enables it.
+    - en: high = port powered. Pulled low, so the port draws nothing
+      until firmware turns it on. While a port is off, firmware must keep
+      tx and dir low (or floating): a high level would feed current into
+      the unpowered chip through its input protection diodes.
     - chassis: XLR shell contact
     """
 
@@ -41,18 +51,53 @@ module DmxPort:
     signal tx
     signal rx
     signal dir
+    signal en
     signal chassis
 
+    # Switched 3.3 V: everything on the logic side of this port
+    signal vcc
+
     # Isolated side
+    signal viso_out
+    signal gnd_conv
     signal viso
     signal gnd_iso
     signal data_p
     signal data_n
 
     ic = new Analog_Devices_ADM2587EBRWZ_REEL7_package
-    ic.VCC ~ power.hv
+    ic.VCC ~ vcc
     ic.GND1 ~ gnd
     ic.GND2 ~ gnd_iso
+    ic.GND2_CONV ~ gnd_conv
+
+    # --- Port power switch --------------------------------------------------
+    # TPS22919 (1.5 A, 90 mohm, slow turn-on of about 1 ms / 2.7 V per ms,
+    # so switching a port on charges its 10 uF with only about 30 mA).
+    # Why: each ADM2587E draws about 100 mA as soon as it has power, even
+    # with its driver disabled. Five of them would take a blank board over
+    # the 0.5 A a plain USB port gives. With the switches the board starts
+    # with all ports off and firmware turns on as many as the supply allows.
+    sw = new Texas_Instruments_TPS22919DCKR_package
+    sw.IN ~ power.hv
+    sw.GND ~ gnd
+    sw.VOUT ~ vcc
+    sw.ON ~ en
+    # QOD tied to VOUT: the port's capacitors are discharged when it is off
+    sw.QOD ~ vcc
+
+    c_sw_in = new Capacitor
+    c_sw_in.capacitance = 1uF +/- 20%
+    c_sw_in.lcsc_id = "C52923"
+    power.hv ~> c_sw_in ~> gnd
+
+    # Off by default. The switch needs ON below 0.35 V to be off; 1 k keeps
+    # it at 0.12 V even with the RP2350-A2 pad leakage of 120 uA (erratum
+    # E9). The switch's own 530 k pull-down would not be enough.
+    r_en = new Resistor
+    r_en.resistance = 1kohm +/- 1%
+    r_en.lcsc_id = "C11702"
+    en ~> r_en ~> gnd
 
     # --- Logic side --------------------------------------------------------
     ic.TXD ~ tx
@@ -69,51 +114,69 @@ module DmxPort:
     r_dir.lcsc_id = "C25900"
     dir ~> r_dir ~> gnd
 
-    # RxD is high-impedance while /RE is high: hold it at idle (high)
+    # RxD is high-impedance while /RE is high: hold it at idle (high).
+    # Pulled up to the switched supply, so nothing feeds a port that is off.
     r_rx = new Resistor
     r_rx.resistance = 10kohm +/- 1%
     r_rx.lcsc_id = "C25744"
-    power.hv ~> r_rx ~> rx
+    vcc ~> r_rx ~> rx
 
-    # --- Supply decoupling, per datasheet figure 40 ------------------------
+    # --- Supply decoupling, per datasheet (Rev. H) figure 35 ---------------
     # VCC pin 8 (isolated converter input): 10 uF + 100 nF
     c_vcc_bulk = new Capacitor
     c_vcc_bulk.capacitance = 10uF +/- 20%
     c_vcc_bulk.lcsc_id = "C15850"
-    power.hv ~> c_vcc_bulk ~> gnd
+    vcc ~> c_vcc_bulk ~> gnd
 
     c_vcc_a = new Capacitor
     c_vcc_a.capacitance = 100nF +/- 10%
     c_vcc_a.lcsc_id = "C1525"
-    power.hv ~> c_vcc_a ~> gnd
+    vcc ~> c_vcc_a ~> gnd
 
     # VCC pin 2 (logic): 100 nF + 10 nF
     c_vcc_b = new Capacitor
     c_vcc_b.capacitance = 100nF +/- 10%
     c_vcc_b.lcsc_id = "C1525"
-    power.hv ~> c_vcc_b ~> gnd
+    vcc ~> c_vcc_b ~> gnd
 
     c_vcc_c = new Capacitor
     c_vcc_c.capacitance = 10nF +/- 10%
     c_vcc_c.lcsc_id = "C15195"
-    power.hv ~> c_vcc_c ~> gnd
+    vcc ~> c_vcc_c ~> gnd
 
-    # VISOOUT (pin 12) must be connected to VISOIN (pin 19) externally
-    ic.VISOOUT ~ viso
+    # --- Isolated supply, with the two ferrite beads of figure 35 ----------
+    # The built-in DC-DC converter switches at 180 MHz and would radiate
+    # through the DMX cable. The datasheet filters both of its outputs:
+    #   pin 12 (VISOOUT) --[fb_viso]-- pin 19 (VISOIN) = `viso`
+    #   pins 11, 14 (converter ground) --[fb_gnd]-- pins 16, 20 = `gnd_iso`
+    # The converter's own capacitors sit on the chip side of the beads,
+    # between pin 12 and pin 11. Everything else (VISOIN capacitors, bias,
+    # SM712, XLR) is on the bus side. Layout: no copper fill of any net
+    # under the two beads, and VISOOUT as a short trace, not a plane.
+    # BLM15HD182SN1D: 1.8 k at 100 MHz, 2.2 ohm DC, 200 mA.
+    ic.VISOOUT ~ viso_out
     ic.VISOIN ~ viso
 
-    # VISOOUT: 10 uF + 100 nF
+    fb_viso = new Murata_Electronics_BLM15HD182SN1D_package
+    fb_viso.1 ~ viso_out
+    fb_viso.2 ~ viso
+
+    fb_gnd = new Murata_Electronics_BLM15HD182SN1D_package
+    fb_gnd.1 ~ gnd_conv
+    fb_gnd.2 ~ gnd_iso
+
+    # VISOOUT: 10 uF + 100 nF, pin 12 to pin 11
     c_viso_bulk = new Capacitor
     c_viso_bulk.capacitance = 10uF +/- 20%
     c_viso_bulk.lcsc_id = "C15850"
-    viso ~> c_viso_bulk ~> gnd_iso
+    viso_out ~> c_viso_bulk ~> gnd_conv
 
     c_viso_a = new Capacitor
     c_viso_a.capacitance = 100nF +/- 10%
     c_viso_a.lcsc_id = "C1525"
-    viso ~> c_viso_a ~> gnd_iso
+    viso_out ~> c_viso_a ~> gnd_conv
 
-    # VISOIN: 100 nF + 10 nF
+    # VISOIN: 100 nF + 10 nF, pin 19 to pin 20
     c_viso_b = new Capacitor
     c_viso_b.capacitance = 100nF +/- 10%
     c_viso_b.lcsc_id = "C1525"
@@ -169,3 +232,11 @@ module DmxPort:
     xlr.2 ~ data_n
     xlr.3 ~ data_p
     xlr.SIG_G ~ chassis
+
+    # --- Optional capacitor from isolated ground to chassis ----------------
+    # Empty 1206 footprint (for 1 nF / 2 kV, C9196). Left unfitted: with it
+    # the port's ground is still isolated for DC but tied to chassis for
+    # radio frequencies. Fit it only if emission or immunity tests ask for it.
+    c_iso_chassis = new CapPad_1206_unfitted
+    c_iso_chassis.1 ~ gnd_iso
+    c_iso_chassis.2 ~ chassis

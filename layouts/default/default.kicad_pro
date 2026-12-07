@@ -424,11 +424,11 @@
     "netclass_patterns": [
       {
         "netclass": "Power",
-        "pattern": "lv"
+        "pattern": "GND"
       },
       {
         "netclass": "Power",
-        "pattern": "power_3v3-hv"
+        "pattern": "P3V3"
       },
       {
         "netclass": "Power",
@@ -452,15 +452,15 @@
       },
       {
         "netclass": "Chassis",
-        "pattern": "hv"
+        "pattern": "CHASSIS"
       },
       {
         "netclass": "Iso1",
-        "pattern": "c_viso_c-power-hv"
+        "pattern": "VISO1"
       },
       {
         "netclass": "Iso1",
-        "pattern": "c_viso_c-power-lv"
+        "pattern": "GND_ISO1"
       },
       {
         "netclass": "Iso1",
@@ -472,11 +472,11 @@
       },
       {
         "netclass": "Iso2",
-        "pattern": "c_viso_c-power-hv-1"
+        "pattern": "VISO2"
       },
       {
         "netclass": "Iso2",
-        "pattern": "c_viso_c-power-lv-1"
+        "pattern": "GND_ISO2"
       },
       {
         "netclass": "Iso2",
@@ -488,11 +488,11 @@
       },
       {
         "netclass": "Iso3",
-        "pattern": "c_viso_c-power-hv-2"
+        "pattern": "VISO3"
       },
       {
         "netclass": "Iso3",
-        "pattern": "c_viso_c-power-lv-2"
+        "pattern": "GND_ISO3"
       },
       {
         "netclass": "Iso3",
@@ -504,11 +504,11 @@
       },
       {
         "netclass": "Iso4",
-        "pattern": "c_viso_c-power-hv-3"
+        "pattern": "VISO4"
       },
       {
         "netclass": "Iso4",
-        "pattern": "c_viso_c-power-lv-3"
+        "pattern": "GND_ISO4"
       },
       {
         "netclass": "Iso4",
@@ -520,11 +520,11 @@
       },
       {
         "netclass": "Iso5",
-        "pattern": "c_viso_c-power-hv-4"
+        "pattern": "VISO5"
       },
       {
         "netclass": "Iso5",
-        "pattern": "c_viso_c-power-lv-4"
+        "pattern": "GND_ISO5"
       },
       {
         "netclass": "Iso5",
@@ -581,6 +581,66 @@
       {
         "netclass": "Power5V",
         "pattern": "power_out-hv"
+      },
+      {
+        "netclass": "Iso1",
+        "pattern": "VISO_OUT1"
+      },
+      {
+        "netclass": "Iso1",
+        "pattern": "GND_CONV1"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "VCC_DMX1"
+      },
+      {
+        "netclass": "Iso2",
+        "pattern": "VISO_OUT2"
+      },
+      {
+        "netclass": "Iso2",
+        "pattern": "GND_CONV2"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "VCC_DMX2"
+      },
+      {
+        "netclass": "Iso3",
+        "pattern": "VISO_OUT3"
+      },
+      {
+        "netclass": "Iso3",
+        "pattern": "GND_CONV3"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "VCC_DMX3"
+      },
+      {
+        "netclass": "Iso4",
+        "pattern": "VISO_OUT4"
+      },
+      {
+        "netclass": "Iso4",
+        "pattern": "GND_CONV4"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "VCC_DMX4"
+      },
+      {
+        "netclass": "Iso5",
+        "pattern": "VISO_OUT5"
+      },
+      {
+        "netclass": "Iso5",
+        "pattern": "GND_CONV5"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "VCC_DMX5"
       }
     ]
   },

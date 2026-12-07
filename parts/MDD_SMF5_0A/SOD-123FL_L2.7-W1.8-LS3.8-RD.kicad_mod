@@ -1,0 +1,126 @@
+(footprint "MDD_SMF5_0A:SOD-123FL_L2.7-W1.8-LS3.8-RD"
+	(version 20241229)
+	(generator "faebryk_convert")
+	(generator_version "v5")
+	(layer "F.Cu")
+	(tedit "5DC5F6A4")
+	(uuid "26d67e02-b5da-4123-b33f-383373b5901c")
+	(property "Reference" "REF**"
+		(at 0 -4)
+		(layer "F.SilkS")
+		(uuid "019a4694-3cb5-4a61-9d26-75c1bf137a6b")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "SOD-123FL_L2.7-W1.8-LS3.8-RD"
+		(at 0 4)
+		(layer "F.Fab")
+		(uuid "0965f72e-62a0-4d3e-aa8c-03f88d93d86f")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(fp_circle
+		(center -1.95 0.9)
+		(end -1.92 0.9)
+		(stroke
+			(width 0.06)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(locked no)
+		(uuid "a728c0fc-6c1b-400c-aeab-27f397224ce5")
+	)
+	(fp_line
+		(start -0.72 -0.88)
+		(end -0.72 0.88)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(layers "F.SilkS")
+		(locked no)
+		(uuid "ff632d10-956a-4b7d-ab1d-329ac8c623fc")
+	)
+	(fp_line
+		(start -1.38 0.93)
+		(end 1.38 0.93)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(layers "F.SilkS")
+		(locked no)
+		(uuid "1c694b3a-5f21-4e70-be20-85596eedf3d8")
+	)
+	(fp_line
+		(start -1.38 -0.93)
+		(end 1.38 -0.93)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(layers "F.SilkS")
+		(locked no)
+		(uuid "7773bda8-d15a-4f13-8559-0f089461a361")
+	)
+	(fp_line
+		(start 1.38 -0.93)
+		(end 1.38 -0.73)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(layers "F.SilkS")
+		(locked no)
+		(uuid "6b5d4c4c-4c89-401d-af75-e933607ddccd")
+	)
+	(fp_line
+		(start 1.38 0.93)
+		(end 1.38 0.73)
+		(stroke
+			(width 0.15)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(layers "F.SilkS")
+		(locked no)
+		(uuid "daa60453-8080-4536-9882-dc8a6c0229c4")
+	)
+	(pad "2" smd rect
+		(at 1.63 0 0)
+		(size 1.2 1.2)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(uuid "760add51-a37b-4e7f-8bac-8230bc62c172")
+	)
+	(pad "1" smd rect
+		(at -1.63 0 0)
+		(size 1.2 1.2)
+		(layers "F.Cu" "F.Paste" "F.Mask")
+		(uuid "bba99b31-aa1a-4951-8875-dadd35ab4810")
+	)
+	(model "${KIPRJMOD}/../../parts/MDD_SMF5_0A/SOD-123_L2.8-W1.8-LS3.9-FD.step"
+		(offset
+			(xyz 0 0 -0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 180)
+		)
+	)
+	(embedded_fonts no)
+)

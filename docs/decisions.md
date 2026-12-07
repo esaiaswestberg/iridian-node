@@ -29,7 +29,7 @@ Log of decisions made while implementing `docs/spec.md`, newest first. Record pa
 | 2026-12-07 | MCU | CC1 → GPIO40 (ADC0), CC2 → GPIO41 (ADC1) | Only GPIO40–47 are ADC-capable on the RP2350B |
 | 2026-12-07 | MCU | Core regulator, crystal, USB and BOOTSEL circuits copied from "Hardware design with RP2350" release 3 (Aug 2026) | Raspberry Pi says to use exactly these parts and values |
 | 2026-12-07 | Power | CC lines reach the ADC through 10 kΩ series resistors; second USBLC6-2SC6 on CC1/CC2 | Limits clamp-diode current if CC is shorted to VBUS; ESD on every connector pin |
-| 2026-12-07 | Power | TPS2116 in priority mode: PoE on VIN1 (priority), USB on VIN2, PR1 divider 33 kΩ / 10 kΩ (switch at ≈ 4.3 V) | With both connected the board runs from PoE and takes nothing from the computer |
+| 2026-12-07 | Power | TPS2116 in priority mode: PoE on VIN1 (priority), USB on VIN2, PR1 divider 33 kΩ / 10 kΩ (switch at ≈ 4.3 V; changed to 12.4 kΩ, ≈ 3.7 V, in the review rework below) | With both connected the board runs from PoE and takes nothing from the computer |
 | 2026-12-07 | Power | TPS2116 ST pin exposed as `poe_active` (10 kΩ pull-up to 3.3 V), on GPIO32 | Lets firmware skip the "0.5 A only" warning when on PoE |
 | 2026-12-07 | Power | *(Superseded by the DP9700-5V entry above.)* PoE module is Ag9905-MT, not Ag9905M | Same footprint and ratings (5 V, 9 W, 1.8 A). MT adds thermal protection and is the only gull-wing 5 V variant with an LCSC listing. **JLCPCB stock is 0 for every Ag9905 variant** — must be consigned, pre-ordered or hand-fitted |
 | 2026-12-07 | Power | *(Superseded.)* Ag9905 external parts per datasheet V3.5: SMAJ58A, 100 µF + 10 µF output. (The 2 × MB6S bridges first fitted were removed, see the Ethernet entry above) | Required by the module |
@@ -60,11 +60,15 @@ Stock checked on jlcpcb.com on 2026-12-07. "Basic" means no extended-part fee.
 | BOOMELE 2.54-1*3P | SWD header (through-hole) | C49257 | Extended | 387 293 |
 | WIZnet W5500 | Ethernet controller | C32843 | Extended | 22 771 |
 | Link-PP LPJG0926HENL | RJ45 with magnetics, LEDs, PoE centre taps (through-hole) | C22457393 | Extended | 1 033 |
-| YXC X322525MRB4SI | 25 MHz crystal, 18 pF | C70593 | Extended | 40 185 |
+| YXC X322525MOB4SI | 25 MHz crystal, 12 pF load | C9006 | Basic | 334 000 |
 | Murata BLM18PG121SN1D | Ferrite bead, W5500 analogue supply | C14709 | Basic | 1 481 888 |
 | Microchip 24AA02E48T-I/OT | MAC address EEPROM | C38987 | Extended | 2 589 |
 | Analog Devices ADM2587EBRWZ-REEL7 (× 5) | Isolated RS-485 transceiver | C12081 | Extended | 11 710 |
 | Semtech SM712.TCT (× 5) | DMX line TVS | C12067 | Extended | 14 489 |
+| TI TPS22919DCKR (× 5) | Power switch per DMX port | C2149796 | Extended | 38 900 |
+| Murata BLM15HD182SN1D (× 10) | Ferrite beads on each ADM2587E isolated supply, 1.8 kΩ at 100 MHz | C76888 | Extended | 184 000 |
+| MDD SMF5.0A | TVS diode on USB VBUS | C193402 | Extended | 406 000 |
+| UNI-ROYAL 1206W4F1004T5E (× 2) | 1 MΩ 1206 (200 V), shield networks | C17927 | Basic | 2 083 117 |
 | Neutrik NC5FAH (× 5) | 5-pin XLR female (through-hole) | C368501 | Extended | **249** |
 | NationStar NCD0603G1 (× 5) | Green status LED, 0603 | C84267 | Extended | 697 780 |
 | BOOMELE 2.54-1*4P female | OLED module socket (through-hole) | C2718488 | Extended | 129 267 |
@@ -111,7 +115,7 @@ Checked on 2026-12-07 against each manufacturer's drawing. Pad positions were co
 | XKB TS-1187A (buttons) | Pad positions, which pads are joined inside | Matches. A–B and C–D are joined; the switch is between the pairs, and the design uses A and D |
 | Abracon AOTA-B201610S3R3 (inductor) | Land pattern, dot position | Land pattern matches exactly. The dot is at pad 2, which is wired to +1V1 as in Raspberry Pi's layout (hardware guide figure 4) |
 | Abracon ABM8-272-T3 (12 MHz crystal) | Pad numbering, crystal on pads 1 / 3 | Matches. Pads 2 and 4 are ground. Pad pitch is 0.1 mm wider than recommended, within pad size |
-| YXC X322525MRB4SI (25 MHz crystal) | Pad numbering, crystal on pads 1 / 3 | Matches. Pads 2 and 4 are ground. Pad pitch is 0.2 mm wider than recommended, still covering the part's terminals |
+| YXC X322525MRB4SI (25 MHz crystal; replaced by X322525MOB4SI in the review rework, same 3.2 × 2.5 mm pad pattern and pad numbering) | Pad numbering, crystal on pads 1 / 3 | Matches. Pads 2 and 4 are ground. Pad pitch is 0.2 mm wider than recommended, still covering the part's terminals |
 
 ### ICs and remaining parts
 
@@ -283,3 +287,56 @@ In KiCad's 3D view several connectors sat beside or below their pads. Each model
 - **Change to the spec:** the spec put the OLED and the five status LEDs on the front edge with the XLRs. On the board the LEDs are in a row about 43 mm behind the front edge and the OLED is a plug-in module (4-pin socket about 47 mm back, or a Qwiic cable).
 - **Why:** the XLR bodies and each port's isolated circuit fill the front of the board; there is 1 mm of air between XLR bodies. Edge LEDs would need right-angle parts or a wider board.
 - **Decision:** accepted for v1, which is a bare board. The spec is updated. With an enclosure, the LEDs need light pipes or a window and the OLED goes in the front panel on its cable.
+
+## Review rework (2026-12-07)
+
+Two outside reviews of the v0.2 schematic pack found no wiring errors but a list of weak points. These were changed; the reviewers' other points are listed at the end.
+
+### Fixes
+
+| Change | Why |
+| --- | --- |
+| PoE priority divider: lower resistor 10 kΩ → 12.4 kΩ (C11692). Threshold about 3.7 V instead of 4.3 V | With tolerances the old threshold could reach 4.5 V, close to a loaded 5 V PoE output; the mux could have dropped back to USB under load |
+| W5500 crystal: 18 pF-load part → X322525MOB4SI, 12 pF load (C9006, Basic, same footprint). The two 18 pF capacitors stay | 18 pF in series is 9 pF, plus about 3 pF of stray capacitance = 12 pF. The old crystal wanted 18–20 pF and would have run about 40 ppm fast |
+| W5500: 10 kΩ pull-up on chip-select, 4.7 kΩ pull-down on reset | The RP2350's pins float in reset and in USB boot mode. The W5500 now stays deselected and in reset until firmware starts it |
+| CC-line ESD diode array (D6): pin 5 left unconnected instead of on VBUS | Tied to VBUS, the array's upper diodes let a powered CC line leak into VBUS while VBUS is off |
+| Both shield networks are now 1 nF / 2 kV (C9196, 1206) in parallel with 1 MΩ in 1206 (C17927, 200 V). Before: the USB shell had 4.7 nF 50 V and both had 0402 resistors rated 50 V | The resistor was the weak point beside a 2 kV capacitor; one network type for all shields |
+| Comments corrected: the 5 V rail feeds only the 3.3 V buck (not the ports); the 0.9 A figure is typical, not worst case | They were wrong |
+
+Notes added to the code: the MAC EEPROM answers on every I²C address from 0x50 to 0x57; the RJ45 jack is rated 0–70 °C; `poe_active` means "the mux has selected PoE", not "PoE is healthy".
+
+### Additions
+
+| Addition | Why | Notes |
+| --- | --- | --- |
+| A TPS22919 power switch on each port's 3.3 V supply (GPIO33–37, 1 kΩ pull-down, off by default; 1 µF at the input, output discharge on) | Each ADM2587E draws about 100 mA as soon as it has power, even with its driver off. Five ports would take a blank board over 0.5 A. Now a board starts with all ports off and firmware turns on what the supply allows | 1 kΩ, not 10 kΩ: the switch is off below 0.35 V and the RP2350-A2 pad can leak 120 µA (erratum E9). The receive-line pull-up moved to the switched supply. Firmware must keep TX and DIR low while a port is off |
+| Two ferrite beads per port (BLM15HD182SN1D): VISOOUT (pin 12) → VISOIN (pin 19), and converter ground (pins 11, 14) → bus ground (pins 16, 20) | Datasheet Rev. H, pin table and figure 35: the built-in converter switches at 180 MHz and radiates through the DMX cable without them. The datasheet also says not to join pin 16 directly to pins 11 and 14, which the old design did | The ADM2587E part file is now hand-edited (two ground signals). The 10 µF + 100 nF sit on the chip side of the beads; no copper fill under the beads. The beads have 2.2 Ω each, so the bias network sees about 0.2 V less while driving: check the RDM bias margin on the first boards |
+| VBUS / 2 divider (2 × 10 kΩ) to GPIO42 (ADC2) | Firmware can tell whether a USB supply is present while running from PoE | |
+| SMF5.0A TVS diode on VBUS | Clamps plug-in spikes and static on the supply pin | |
+| Empty 1206 footprint per port from isolated ground to chassis, on the bottom, not fitted | Place for a 1 nF / 2 kV capacitor (C9196) if EMC tests ask for it | Hand-made part `CapPad_1206_unfitted`, not in the BOM |
+| Test pads on VBUS, the 5 V rail and the PoE output | For measuring the power path on the first boards | |
+
+The 1 MΩ 1206 part is a hand-made copy of the 0 Ω 1206 part (same footprint): atopile could not download its 3D model.
+
+### Layout
+
+- Each port's power switch, its 1 µF capacitor and its pull-down sit on the logic side below the ADM2587E (port 2's is to the right of the chip, clear of the OLED header labels). The switched 3.3 V runs as a 0.3 mm track to the chip's supply pins.
+- The beads sit beside the 10 µF capacitor above each chip. There is no copper fill under them on any layer (keep-out areas), and VISOOUT is a track, not a plane, as the datasheet asks. Pins 11 and 14 are joined under the chip.
+- The enable line of port 1 leaves the RP2350 towards the inside of its pad ring, because the outside of that pad was fenced in by existing tracks.
+- The outlines of the beads and of the unfitted capacitor pads are removed from the silkscreen in their footprint files. The switch resistor and capacitor of each port keep their outline, which gives 20 extra "silkscreen clipped" warnings next to vias. They are cosmetic; the factory trims silkscreen there.
+- New silkscreen labels: `VBUS`, `5V`, `POE` at the three test pads.
+- Rule check after the rework: 0 errors, 0 unconnected. Warnings: 7 silkscreen at the board edge, 22 silkscreen over a mask opening (7 before), 31 silkscreen overlaps (26 before), 1 footprint differs from library (before too).
+
+### Net names
+
+The main nets now have fixed names in `main.ato` (`GND`, `CHASSIS`, `P3V3`, `GND_ISO1`–`5`, `VISO1`–`5`, `VISO_OUT1`–`5`, `GND_CONV1`–`5`, `VCC_DMX1`–`5`, `DMX_EN1`–`5`, `BUCK_FB`). Without them atopile derived new names when the design changed, and the layout's zones ended up on the wrong nets. After a footprint is swapped, build twice: the first build leaves the new footprint's pads without nets.
+
+### Review pack
+
+`docs/review/iridian-node-v0.2-schematic-review.pdf` was regenerated from the reworked board, with the points to check and the pin map updated. It replaces the first pack.
+
+### Not changed, to measure on the first boards
+
+Plug-in current on USB, the PoE → USB handover, RDM bias margin, 3.3 V regulator stability, LED brightness, heat. Strict USB 2.0 compliance (suspend current, inrush) is not a v1 goal.
+
+Left out for v1: a fuse or eFuse on VBUS, higher-power bias resistors, a separate receiver-enable pin, series damping resistors on the Ethernet SPI lines, a bleed resistor on the PoE output, stitching capacitors across the isolation gap, bonding the chassis at the mounting holes.

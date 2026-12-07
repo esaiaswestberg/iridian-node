@@ -1,0 +1,20 @@
+import has_designator_prefix
+import has_part_picked
+import is_atomic_part
+import is_auto_generated
+
+component Texas_Instruments_TPS22919DCKR_package:
+    # This trait marks this file as auto-generated
+    # If you want to manually change it, remove the trait
+    trait is_auto_generated<system="ato_part", source="easyeda:C2149796", date="2026-12-07T18:06:34.758524+00:00", checksum="d40c1cfdca8dec84302ccd0b360d8a630739fd1a0b5e4a0c7c0a2315437b831a">
+
+    trait is_atomic_part<manufacturer="Texas Instruments", partnumber="TPS22919DCKR", footprint="SC-70-6_L2.2-W1.3-P0.65-LS2.1-BR.kicad_mod", symbol="TPS22919DCKR.kicad_sym", model="SC-70-6_L2.0-W1.3-H1.0-P0.65.step">
+    trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C2149796", manufacturer="Texas Instruments", partno="TPS22919DCKR">
+    trait has_designator_prefix<prefix="U">
+
+    # pins
+    signal GND ~ pin 2
+    signal IN ~ pin 1
+    signal ON ~ pin 3
+    signal QOD ~ pin 5
+    signal VOUT ~ pin 6

@@ -1,0 +1,13 @@
+; DMX512 transmitter: 250 kbaud, 8 data bits, 2 stop bits, least significant
+; bit first. The state machine runs at 8 cycles per bit (2 MHz).
+; The break and mark-after-break are made in C (see dmx.c).
+
+.program dmx_tx
+.side_set 1 opt
+
+    nop          side 1 [7]   ; first stop bit (also the idle level)
+    pull         side 1 [7]   ; second stop bit, then wait here for data
+    set x, 7     side 0 [7]   ; start bit
+bitloop:
+    out pins, 1               ; one data bit
+    jmp x-- bitloop      [6]  ; 8 cycles per bit

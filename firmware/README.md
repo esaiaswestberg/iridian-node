@@ -1,0 +1,59 @@
+# Iridian Node firmware
+
+## Bring-up firmware
+
+A small test program for the first boards. It gives a console on the USB-C
+port with one command per piece of hardware. It is not the product firmware;
+it only proves that the board works.
+
+On start it puts everything in a safe state: all port power switches off, all
+DMX drivers disabled, LEDs off, W5500 left in reset.
+
+### Build
+
+Needs CMake, Ninja, the Arm GNU toolchain (`arm-none-eabi-gcc`) and the
+Raspberry Pi Pico SDK 2.x (built and checked with 2.2.0). The first build
+downloads and builds `picotool`.
+
+```bash
+cmake -S firmware -B firmware/build -G Ninja -DPICO_SDK_PATH=/path/to/pico-sdk
+```
+
+```bash
+cmake --build firmware/build
+```
+
+The result is `firmware/build/bringup.uf2`.
+
+### Load
+
+A blank board starts in USB boot mode and shows up as a drive; copy
+`bringup.uf2` onto it. On a board that already runs firmware, hold BOOT,
+press RESET, release BOOT. The `boot` console command does the same.
+
+### Use
+
+Open the board's USB serial port in a terminal program (any baud rate) and
+type `help`.
+
+| Command | What it checks |
+| --- | --- |
+| `status` | VBUS voltage, CC voltages and the USB current offer, PoE or USB supply, mode switch, which ports are on |
+| `port N on` / `off` | The port's power switch (measure 3.3 V on the ADM2587E supply, and the isolated 3.3 V) |
+| `led N on` / `off`, `leds` | Port LEDs |
+| `dmx N [level]` | 2 s of DMX on port N, every channel at `level` (check with a fixture or logic analyser) |
+| `rx N` | The receive pin of port N: idle level and edge count over 1 s |
+| `eth` | W5500 reset, version register (0x04), link |
+| `i2c`, `mac` | I2C scan; MAC address from the EEPROM |
+| `oled on` / `off` | Lights every pixel of an SSD1306 display |
+| `boot` | Restart in USB boot mode |
+
+`rx` on an unconnected port should report level 1 and no edges (the line bias
+holds it idle). The console runs one command at a time, so to see a port
+receive, feed it from another DMX source and run `rx`.
+
+### Rules the firmware follows
+
+- A port's TX and DIR pins are released before its power switch is turned
+  off, so the unpowered ADM2587E is not fed through its inputs.
+- Pin numbers are only in `src/pins.h` and must match `main.ato`.

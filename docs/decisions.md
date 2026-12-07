@@ -359,3 +359,22 @@ The `mfg-data` build rewrites some text angles in the board file (90° → 270°
 
 JLCPCB's placement preview showed each port's power switch very close to its 1 µF capacitor and 1 kΩ pull-down: 0.18 mm and 0.14 mm pad to pad. The close pads are on the same net, so it was not a fault, but there was no room for solder mask between them. The capacitor and resistor were moved 0.6 mm away from the switch on all five ports, in two steps (gaps now 0.78 mm and 0.74 mm), and their ground pads were reconnected to the ground via beside them. This also removed the 20 extra silkscreen warnings. The Gerbers and the placement file were regenerated; the parts list did not change.
 
+## First order (2026-12-07)
+
+The v0.2 board was ordered from JLCPCB on 2026-12-07, from commit `572e447`.
+
+| Item | Value |
+| --- | --- |
+| Bare boards | 5, 4 layers, 1.6 mm, green, OSP finish |
+| Assembled | 2 of the 5, top side, Standard PCBA, through-hole parts included in the parts list |
+| Edge rails and fiducials | Added by JLCPCB (two 5 mm rails on the short sides) |
+| Files | `iridian-node-v0.2-gerbers.zip`, `iridian-node-v0.2-bom.csv`, `iridian-node-v0.2-placement.csv` (the five unfitted pads C91–C99 removed from the placement file) |
+| Cost | €316.91 goods (boards €30.23, assembly €286.68) + €27.48 shipping = €344.39 |
+| Estimated shipping date | 2026-12-15 |
+
+Notes:
+
+- OSP was chosen over the suggested ENIG. Open pads (test pads, SWD header, unfitted footprints) will be harder to solder and probe later.
+- JLCPCB flags the 25 MHz crystal X1 (C9006) as "difficult to process" and leaves it unticked by default; it has to be ticked by hand. It gets an "advanced option review", which may add a fee.
+- To check on JLCPCB's placement drawing before production: L2 dot at pad 2 (+1V1 end); U14–U18 pin 1 at the corner next to the 1 µF capacitor; D8 cathode band towards VBUS.
+

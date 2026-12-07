@@ -1,0 +1,22 @@
+requires-atopile: "0.15.7"
+
+paths:
+  src: ./
+  layout: ./layouts
+
+builds:
+  default:
+    entry: main.ato:App
+
+# This metadata is only required for publishing
+# Uncomment it and fill out the fields to publish your package
+# package:
+#   identifier: # fill me!/iridian_node
+#   repository: # fill me!
+#   version: "0.1.0"  # recommended first version
+#   authors:
+#     - name: Esaias Westberg
+#       email: esaias@westbergs.se
+#   summary: # fill me!
+#   license: MIT license
+#   homepage: # fill me!

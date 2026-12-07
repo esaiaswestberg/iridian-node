@@ -1,0 +1,13 @@
+# Hardware-independent protocol core: plain C11, no Pico SDK.
+# Used by firmware/tests on the host, and later by the product firmware.
+add_library(iridian_core STATIC
+    ${CMAKE_CURRENT_LIST_DIR}/artnet.c
+    ${CMAKE_CURRENT_LIST_DIR}/dmx.c
+    ${CMAKE_CURRENT_LIST_DIR}/rdm.c
+    ${CMAKE_CURRENT_LIST_DIR}/rdm_discovery.c
+    ${CMAKE_CURRENT_LIST_DIR}/sacn.c
+    ${CMAKE_CURRENT_LIST_DIR}/signal_loss.c
+)
+target_include_directories(iridian_core PUBLIC ${CMAKE_CURRENT_LIST_DIR})
+target_compile_features(iridian_core PUBLIC c_std_11)
+target_compile_options(iridian_core PRIVATE -Wall -Wextra -Wconversion)

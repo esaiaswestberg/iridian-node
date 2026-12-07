@@ -378,3 +378,28 @@ Notes:
 - JLCPCB flags the 25 MHz crystal X1 (C9006) as "difficult to process" and leaves it unticked by default; it has to be ticked by hand. It gets an "advanced option review", which may add a fee.
 - To check on JLCPCB's placement drawing before production: L2 dot at pad 2 (+1V1 end); U14–U18 pin 1 at the corner next to the 1 µF capacitor; D8 cathode band towards VBUS.
 
+## Firmware protocol core (2026-12-07)
+
+`firmware/core/` was checked against Art-Net 4 release 1.4, revision 1.4dp (23 Oct 2025), and ANSI E1.20-2010 (RDM).
+
+**sACN is not yet checked against the standard.** ESTA's site refuses automatic downloads of ANSI E1.31-2018. The packet layout follows two open-source implementations that agree (ETCLabs/sACN and hhromic/libe131); the rule for late packets comes from libe131 alone. Check both when the PDF is at hand.
+
+Differences from the spec:
+
+| Topic | Spec | Firmware | Reason |
+| --- | --- | --- | --- |
+| DMX break | At least 92 µs | 176 µs | E1.20 table 3-1 requires 176–352 µs for every packet an RDM controller sends, ordinary DMX included. It still meets the spec's minimum |
+| Time between packets | Not given | 176 µs | E1.20 table 3-2. With the longer break, a full frame refreshes at 43.6 Hz, still "about 44 Hz" |
+
+To decide: the spec's default Art-Net universes are 0–4, but Art-Net now calls universe 0 deprecated (valid range 1–32 767) to match sACN. Moving the default to 1–5 would follow that and give both protocols the same numbers. Nothing in the code depends on it yet.
+
+Choices the spec leaves open:
+
+| Topic | Choice | Reason |
+| --- | --- | --- |
+| Signal-loss timeout | 10 s | An Art-Net source may repeat unchanged data as seldom as every 4 s |
+| Fade to blackout | 2 s | Our choice; a setting |
+| Frames shorter than 512 channels | The rest become 0 | Nothing stale stays on the output |
+| Data with other start codes | Not put on the DMX output | Fixtures could take it for light levels |
+| ArtPollReply | One reply per port, with bind index 1–5 | A reply holds at most four ports |
+| RDM discovery on a noisy line | Gives up, and says so | Noise looks like a collision everywhere, so the search would never end |

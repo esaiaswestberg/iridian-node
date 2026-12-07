@@ -1,5 +1,11 @@
 # Iridian Node firmware
 
+| Folder | What it is |
+| --- | --- |
+| `src/`, `boards/` | Bring-up firmware: tests the hardware of the first boards |
+| `core/` | Start of the product firmware: the protocol code, which needs no board |
+| `tests/` | Tests of `core/` that run on the computer |
+
 ## Bring-up firmware
 
 A small test program for the first boards. It gives a console on the USB-C
@@ -57,3 +63,34 @@ receive, feed it from another DMX source and run `rx`.
 - A port's TX and DIR pins are released before its power switch is turned
   off, so the unpowered ADM2587E is not fed through its inputs.
 - Pin numbers are only in `src/pins.h` and must match `main.ato`.
+
+## Protocol core
+
+`core/` is plain C11 with no Pico SDK and no hardware access, so it can be
+tested on a computer before the boards arrive. The bring-up firmware does not
+use it.
+
+| File | What it does |
+| --- | --- |
+| `dmx` | One universe of data per port; DMX timing and refresh rate |
+| `rdm` | RDM packets: encode, decode, checksum, UIDs, discovery messages |
+| `rdm_discovery` | Finds every RDM device on a port by binary search |
+| `artnet` | ArtPoll, ArtPollReply, ArtDmx and ArtAddress: read and write |
+| `sacn` | sACN data packets: read |
+| `signal_loss` | Hold the last frame or fade to blackout when the source goes silent |
+
+The rest of the firmware gives it bytes and the time, and it gives back data.
+`rdm_discovery_step` sends one request per call through a function the caller
+supplies, so DMX frames can go out in between.
+
+### Run the tests
+
+Needs CMake and a C compiler (on a Mac, the Xcode command line tools).
+
+```bash
+cmake -S firmware/tests -B firmware/tests/build && cmake --build firmware/tests/build && ctest --test-dir firmware/tests/build --output-on-failure
+```
+
+The tests stop on any read or write outside a buffer (compiler sanitizers). Add
+`-DSANITIZE=OFF` to the first command for a compiler without them. The test
+runner is `tests/test.h`.

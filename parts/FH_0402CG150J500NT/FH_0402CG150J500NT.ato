@@ -8,7 +8,7 @@ component FH_0402CG150J500NT_package:
 
     # This trait marks this file as auto-generated
     # If you want to manually change it, remove the trait
-    trait is_auto_generated<system="ato_part", source="easyeda:C1548", date="2026-12-07T11:57:41.485603+00:00", checksum="7c885ad5e3e5acd85fa6c7bccc599cf941f0ce5448cb97a42af7776ce0a84c28">
+    trait is_auto_generated<system="ato_part", source="easyeda:C1548", date="2026-12-07T12:21:31.260241+00:00", checksum="e6176b079fc7da5bc2ad504b35872aed773b451eb3c03a72428f4a50bee700cb">
 
     trait is_atomic_part<manufacturer="FH", partnumber="0402CG150J500NT", footprint="C0402.kicad_mod", symbol="0402CG150J500NT.kicad_sym", model="C0402_L1.0-W0.5-H0.5.step">
     trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C1548", manufacturer="FH", partno="0402CG150J500NT">

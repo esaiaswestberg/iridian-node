@@ -6,7 +6,7 @@ import is_auto_generated
 component YAGEO_CC0402KRX7R9BB682_package:
     # This trait marks this file as auto-generated
     # If you want to manually change it, remove the trait
-    trait is_auto_generated<system="ato_part", source="easyeda:C93654", date="2026-12-07T11:57:41.252316+00:00", checksum="60fcc76273c7e3e296938c30376374bdbb1193bd5765d012630438b712acc373">
+    trait is_auto_generated<system="ato_part", source="easyeda:C93654", date="2026-12-07T12:21:31.016662+00:00", checksum="345220b13ec3e06c69610057b15db2a53b340a83c017775944ce3458a0a4e165">
 
     trait is_atomic_part<manufacturer="YAGEO", partnumber="CC0402KRX7R9BB682", footprint="C0402.kicad_mod", symbol="CC0402KRX7R9BB682.kicad_sym", model="C0402_L1.0-W0.5-H0.5.step">
     trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C93654", manufacturer="YAGEO", partno="CC0402KRX7R9BB682">

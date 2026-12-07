@@ -4,11 +4,11 @@
 	(generator_version "v5")
 	(layer "F.Cu")
 	(tedit "5DC5F6A4")
-	(uuid "4be9fdc6-6b45-4e07-abe5-febea3832db3")
+	(uuid "4f1610cf-242d-4ae9-96bd-dbccc30d8d50")
 	(property "Reference" "REF**"
 		(at 0 -4)
 		(layer "F.SilkS")
-		(uuid "dd67e463-bdfe-4344-a76f-f57605a0dd04")
+		(uuid "6fb9f749-576c-49e7-9cb2-000a88b9d96d")
 		(effects
 			(font
 				(size 1 1)
@@ -19,7 +19,7 @@
 	(property "Value" "R0402"
 		(at 0 4)
 		(layer "F.Fab")
-		(uuid "9d2dad76-ce5e-4e19-a529-d6ad031cd168")
+		(uuid "7367a10d-d089-4410-bd9b-e20b43d15a12")
 		(effects
 			(font
 				(size 1 1)
@@ -37,7 +37,7 @@
 		)
 		(layer "F.Fab")
 		(locked no)
-		(uuid "b0cf8394-3f4a-4853-acae-ae3e88327c79")
+		(uuid "b731c198-3c52-4d5d-97ca-30de45bff704")
 	)
 	(fp_line
 		(start -0.23 0.5)
@@ -49,7 +49,7 @@
 		(layer "F.SilkS")
 		(layers "F.SilkS")
 		(locked no)
-		(uuid "e7430736-379c-4aac-a61b-0ee47fb7a295")
+		(uuid "f5a0516c-6108-4419-817f-729fb0b79a98")
 	)
 	(fp_line
 		(start -0.94 0.5)
@@ -61,7 +61,7 @@
 		(layer "F.SilkS")
 		(layers "F.SilkS")
 		(locked no)
-		(uuid "02043809-daf5-4c12-a753-b54cc6805e6d")
+		(uuid "3a4591aa-c2d5-4eb1-90c4-7018d37d3aeb")
 	)
 	(fp_line
 		(start -0.94 -0.5)
@@ -73,7 +73,7 @@
 		(layer "F.SilkS")
 		(layers "F.SilkS")
 		(locked no)
-		(uuid "f5351c10-4cfd-4ddb-8c9a-4e0fce47c916")
+		(uuid "40bc9cec-992a-4313-abf2-98e31156f372")
 	)
 	(fp_line
 		(start 0.23 0.5)
@@ -85,7 +85,7 @@
 		(layer "F.SilkS")
 		(layers "F.SilkS")
 		(locked no)
-		(uuid "ae0b7e5f-b38b-477a-b251-e68d3482aeea")
+		(uuid "7475de0a-505a-4733-aaed-427aa8ec2704")
 	)
 	(fp_line
 		(start 0.94 0.5)
@@ -97,7 +97,7 @@
 		(layer "F.SilkS")
 		(layers "F.SilkS")
 		(locked no)
-		(uuid "50e5796b-3309-4b33-97c8-1f65a068c318")
+		(uuid "4e8686e7-2152-4cc8-8f53-ac6230d2cd90")
 	)
 	(fp_line
 		(start 0.94 -0.5)
@@ -109,19 +109,19 @@
 		(layer "F.SilkS")
 		(layers "F.SilkS")
 		(locked no)
-		(uuid "6bda7380-022d-4d0b-9b1f-9344339ed84e")
+		(uuid "020eaf93-d969-4ecd-b34f-bd103c2d0c6f")
 	)
 	(pad "2" smd rect
 		(at 0.43 0 0)
 		(size 0.57 0.54)
 		(layers "F.Cu" "F.Paste" "F.Mask")
-		(uuid "6cf32d85-f468-4dcf-8c9c-957f35e87f3a")
+		(uuid "40b983bd-b2bc-4bfd-8143-7b8c3e18b1b3")
 	)
 	(pad "1" smd rect
 		(at -0.43 0 0)
 		(size 0.57 0.54)
 		(layers "F.Cu" "F.Paste" "F.Mask")
-		(uuid "af91dc51-9d80-41fb-962c-4904d4b9873a")
+		(uuid "0c0384d2-8556-4786-8a5b-0a977ea282e6")
 	)
 	(model "${KIPRJMOD}/../../parts/UNI_ROYAL_0402WGF1002TCE/R0402_L1.0-W0.5-H0.4.step"
 		(offset

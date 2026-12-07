@@ -8,7 +8,7 @@ component UNI_ROYAL_0805W8F1500T5E_package:
 
     # This trait marks this file as auto-generated
     # If you want to manually change it, remove the trait
-    trait is_auto_generated<system="ato_part", source="easyeda:C17471", date="2026-12-07T11:57:41.197748+00:00", checksum="ca467c8403c202e787eb76cdd548f59458b09c74e2d994b6886709e84540851c">
+    trait is_auto_generated<system="ato_part", source="easyeda:C17471", date="2026-12-07T12:21:30.956398+00:00", checksum="ee00ac0fad976049d05ccd526dc82d6d5b7906a2154079db7744043fd07407cc">
 
     trait is_atomic_part<manufacturer="UNI-ROYAL", partnumber="0805W8F1500T5E", footprint="R0805.kicad_mod", symbol="0805W8F1500T5E.kicad_sym", model="R0805_L2.0-W1.3-H0.6.step">
     trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C17471", manufacturer="UNI-ROYAL", partno="0805W8F1500T5E">

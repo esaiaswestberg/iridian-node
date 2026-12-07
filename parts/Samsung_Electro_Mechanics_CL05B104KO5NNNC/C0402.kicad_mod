@@ -4,11 +4,11 @@
 	(generator_version "v5")
 	(layer "F.Cu")
 	(tedit "5DC5F6A4")
-	(uuid "40b05f4c-e441-460e-837c-d579f6529a3c")
+	(uuid "59ca2958-617a-47b8-a3b8-998e98296d22")
 	(property "Reference" "REF**"
 		(at 0 -4)
 		(layer "F.SilkS")
-		(uuid "56a96d76-e9d3-422a-8e52-ddcc29b672e2")
+		(uuid "1d903042-cea8-4913-8b9c-feb0ecf38452")
 		(effects
 			(font
 				(size 1 1)
@@ -19,7 +19,7 @@
 	(property "Value" "C0402"
 		(at 0 4)
 		(layer "F.Fab")
-		(uuid "a413d8d8-07fd-4690-b3d2-492e9ab09921")
+		(uuid "7e50ac40-7bdb-49ad-8f9e-b957d987fd15")
 		(effects
 			(font
 				(size 1 1)
@@ -37,7 +37,7 @@
 		)
 		(layer "F.Fab")
 		(locked no)
-		(uuid "661176de-0b5c-40d1-8247-ef320adb4922")
+		(uuid "88261b2b-577f-447f-95af-5fd7d3a4c633")
 	)
 	(fp_line
 		(start -0.72 -0.5)
@@ -49,7 +49,7 @@
 		(layer "F.SilkS")
 		(layers "F.SilkS")
 		(locked no)
-		(uuid "2a509a6d-53c9-4259-b69a-7fea955a69f4")
+		(uuid "b5e2e100-2541-43c9-8ab7-9de86530bf5b")
 	)
 	(fp_line
 		(start -0.87 0.35)
@@ -61,7 +61,7 @@
 		(layer "F.SilkS")
 		(layers "F.SilkS")
 		(locked no)
-		(uuid "283886e7-ff25-49ad-94c8-ac317eac8764")
+		(uuid "afc3620c-3988-4f5f-899b-f808c967dbc0")
 	)
 	(fp_line
 		(start -0.22 0.5)
@@ -73,7 +73,7 @@
 		(layer "F.SilkS")
 		(layers "F.SilkS")
 		(locked no)
-		(uuid "f1ece8bb-a4e9-451e-b837-d0a9e312b3ff")
+		(uuid "6dc76391-1c5c-4b3e-9eb3-4fdf09db4631")
 	)
 	(fp_line
 		(start 0.72 0.5)
@@ -85,7 +85,7 @@
 		(layer "F.SilkS")
 		(layers "F.SilkS")
 		(locked no)
-		(uuid "e859e8d1-a643-4e8b-9a27-7eac3c7567fc")
+		(uuid "4797ffbc-fc58-414d-8373-54a0e1b69d0e")
 	)
 	(fp_line
 		(start 0.22 -0.5)
@@ -97,7 +97,7 @@
 		(layer "F.SilkS")
 		(layers "F.SilkS")
 		(locked no)
-		(uuid "31642cf9-20bb-45c0-a824-91b67b083a92")
+		(uuid "2e9177d3-376b-4aab-8a6f-5a8084cec42a")
 	)
 	(fp_line
 		(start 0.87 -0.35)
@@ -109,7 +109,7 @@
 		(layer "F.SilkS")
 		(layers "F.SilkS")
 		(locked no)
-		(uuid "a28c1f47-30ec-4681-8a84-2ec286f3f312")
+		(uuid "606246f2-b0e6-4ca6-ad0c-9f4a31bd9e05")
 	)
 	(fp_arc
 		(start 0.87 -0.35)
@@ -121,7 +121,7 @@
 		)
 		(layer "F.SilkS")
 		(locked no)
-		(uuid "e1c504a8-1458-4c0c-8784-d9d49e26abab")
+		(uuid "7557f0e0-17fc-4320-b6dd-b9f1b5395148")
 	)
 	(fp_arc
 		(start 0.72 0.5)
@@ -133,7 +133,7 @@
 		)
 		(layer "F.SilkS")
 		(locked no)
-		(uuid "bc9b0415-a6b0-4f07-a803-633f65e2551a")
+		(uuid "42148af0-77a6-4971-9223-f07155c04323")
 	)
 	(fp_arc
 		(start -0.87 0.35)
@@ -145,7 +145,7 @@
 		)
 		(layer "F.SilkS")
 		(locked no)
-		(uuid "d8101ec0-0aff-4379-a2b7-4d838052509d")
+		(uuid "9a42c025-d21a-4ace-aed7-cb5999e0d938")
 	)
 	(fp_arc
 		(start -0.72 -0.5)
@@ -157,19 +157,19 @@
 		)
 		(layer "F.SilkS")
 		(locked no)
-		(uuid "ebf0e2c6-5118-4119-9f6c-d1f5bc376ef5")
+		(uuid "2dbc9eec-13e6-420f-8431-8bcfd4ecfffe")
 	)
 	(pad "2" smd rect
 		(at 0.42 0 0)
 		(size 0.5 0.54)
 		(layers "F.Cu" "F.Paste" "F.Mask")
-		(uuid "0e3f5a4a-e967-4aff-b8b4-e322ee49b37b")
+		(uuid "9bc18ae0-9e33-4b5a-a18d-af0d0c2e9668")
 	)
 	(pad "1" smd rect
 		(at -0.42 0 0)
 		(size 0.5 0.54)
 		(layers "F.Cu" "F.Paste" "F.Mask")
-		(uuid "1f654d2e-009d-4e4d-baee-29d40b8ee671")
+		(uuid "04015442-3960-48be-b8af-0b8cc4e9bcd3")
 	)
 	(model "${KIPRJMOD}/../../parts/Samsung_Electro_Mechanics_CL05B104KO5NNNC/C0402_L1.0-W0.5-H0.5.step"
 		(offset

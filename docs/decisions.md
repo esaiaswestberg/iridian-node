@@ -134,3 +134,24 @@ Checked on 2026-12-07. For each part: the pin numbers in the design against the 
 | SWPA4030S2R2MT (3.3 V regulator inductor) | Land pattern | Pads cover the part's contacts. Sunlord's drawing could not be downloaded from LCSC; the numbers come from a copy of the series datasheet found by web search, so treat this one as less certain. The part has no polarity |
 
 Not checked against a drawing: the 0402 / 0603 / 0805 / 1206 resistors, capacitors and ferrite bead, the 2.54 mm pin headers and the test pads. These are standard shapes straight from the parts library.
+
+## PCB layout
+
+Started on 2026-12-07. First pass only: the parts are placed, nothing is routed.
+
+- **Board:** 125 × 90 mm, 4 copper layers. Front edge at the top of the KiCad view, back edge at the bottom.
+- **Front edge:** five XLRs at 23 mm centres (Neutrik's minimum), panel face 0.5 mm in front of the board edge. Behind each XLR: line protection and bias resistors, then the ADM2587E across the isolation gap, then its logic-side parts.
+- **Back edge:** USB-C on the left, RJ45 on the right, PoE module between them with its input pins towards the jack. Mode switch in the back right corner.
+- **Middle:** power (mux, 3.3 V regulator) on the left, RP2350B and flash in the centre, W5500 on the right in front of the jack.
+- **Isolation keep-out:** a 4.8 mm strip with no copper on any layer runs across the board under the five ADM2587Es (rule area "DMX isolation barrier").
+- **Small parts** were placed by script next to the pin they connect to. Treat their positions as a starting point.
+
+Deviation from the spec: the status LEDs and the OLED socket are not on the front edge. The XLRs take the whole 125 mm, so each LED sits behind its port and the OLED connectors are further back.
+
+Open points for the layout:
+
+- **Layout is done in KiCad 9, not KiCad 10** (decided 2026-12-07). atopile 0.15.9 reads and writes the KiCad 9 board format. Once KiCad 10 saves the board, `ato build` fails with "UnexpectedType in kicad.pcb.Layer field 'tenting'". KiCad 10 was removed and KiCad 9.0.9 installed in its place. Tested: a board saved from KiCad 9.0.9 builds, and placement, nets, layers and the keep-out are unchanged afterwards.
+- The board-edge position of the USB-C socket and the RJ45 jack is taken from the footprints, not yet checked against the drawings.
+- No mounting holes yet (they depend on the enclosure).
+- Keep-outs around the PoE input side (DP9700 pins 1–6 and the jack's VC pins) are still to be drawn.
+- The slide direction of the mode switch relative to the board edge is not checked.

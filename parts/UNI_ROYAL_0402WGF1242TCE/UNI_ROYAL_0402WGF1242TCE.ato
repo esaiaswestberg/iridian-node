@@ -8,7 +8,7 @@ component UNI_ROYAL_0402WGF1242TCE_package:
 
     # This trait marks this file as auto-generated
     # If you want to manually change it, remove the trait
-    trait is_auto_generated<system="ato_part", source="easyeda:C11692", date="2026-12-07T11:57:41.363777+00:00", checksum="ffe0e104a0a765e38ed721de7842d18d049a4b7b1ec8ec688967fc37ebe4b080">
+    trait is_auto_generated<system="ato_part", source="easyeda:C11692", date="2026-12-07T12:21:31.136094+00:00", checksum="609b81b8606ee8e55a613c6ada6b064af1bd12f12b706dfba281636722bb96ce">
 
     trait is_atomic_part<manufacturer="UNI-ROYAL", partnumber="0402WGF1242TCE", footprint="R0402.kicad_mod", symbol="0402WGF1242TCE.kicad_sym", model="R0402_L1.0-W0.5-H0.4.step">
     trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C11692", manufacturer="UNI-ROYAL", partno="0402WGF1242TCE">

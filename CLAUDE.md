@@ -9,7 +9,7 @@ Iridian Node is a 5-universe DMX512/RDM interface (USB-C or Ethernet, per-port i
 - atopile **0.15.9**, installed with `uv tool install atopile`. Upgrade with `uv tool upgrade atopile`.
   - Do not use the Homebrew tap: it is stuck on 0.15.7, which calls a parts server (`components.atopileapi.com`) that no longer exists.
   - The CLI prints that it is in maintenance mode (replaced by app.atopile.io, 0.16+). It still works. If it starts asking for login, run `ato auth login`.
-- KiCad 10. The warning "Couldn't install plugin: Could not find KiCad plugin path" is harmless.
+- KiCad **9** (9.0.9, in `/Applications/KiCad`). Do not upgrade to KiCad 10: atopile 0.15.9 reads and writes the KiCad 9 board format, and a board saved from KiCad 10 makes `ato build` fail ("UnexpectedType in kicad.pcb.Layer field 'tenting'"). The warning "Couldn't install plugin: Could not find KiCad plugin path" is harmless.
 - `ato build` builds; `ato build --open` also opens the board in KiCad. The parts picker needs internet access.
 
 ## How to work

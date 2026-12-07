@@ -8,7 +8,7 @@ component Samsung_Electro_Mechanics_CL21A475KAQNNNE_package:
 
     # This trait marks this file as auto-generated
     # If you want to manually change it, remove the trait
-    trait is_auto_generated<system="ato_part", source="easyeda:C1779", date="2026-12-07T11:57:41.709501+00:00", checksum="88ba019d54ba51932ce9b9fa14ce64724e2329432f8aeb1ef1adf59810811ffe">
+    trait is_auto_generated<system="ato_part", source="easyeda:C1779", date="2026-12-07T12:21:31.480183+00:00", checksum="f55484964cd2f1e44e5a30117814fa858efec5ba9a819c24163f75537201eab9">
 
     trait is_atomic_part<manufacturer="Samsung Electro-Mechanics", partnumber="CL21A475KAQNNNE", footprint="C0805.kicad_mod", symbol="CL21A475KAQNNNE.kicad_sym", model="C0805_L2.0-W1.3-H1.3.step">
     trait has_part_picked::by_supplier<supplier_id="lcsc", supplier_partno="C1779", manufacturer="Samsung Electro-Mechanics", partno="CL21A475KAQNNNE">

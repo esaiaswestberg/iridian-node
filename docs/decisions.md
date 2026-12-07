@@ -323,9 +323,9 @@ The 1 MΩ 1206 part is a hand-made copy of the 0 Ω 1206 part (same footprint): 
 - Each port's power switch, its 1 µF capacitor and its pull-down sit on the logic side below the ADM2587E (port 2's is to the right of the chip, clear of the OLED header labels). The switched 3.3 V runs as a 0.3 mm track to the chip's supply pins.
 - The beads sit beside the 10 µF capacitor above each chip. There is no copper fill under them on any layer (keep-out areas), and VISOOUT is a track, not a plane, as the datasheet asks. Pins 11 and 14 are joined under the chip.
 - The enable line of port 1 leaves the RP2350 towards the inside of its pad ring, because the outside of that pad was fenced in by existing tracks.
-- The outlines of the beads and of the unfitted capacitor pads are removed from the silkscreen in their footprint files. The switch resistor and capacitor of each port keep their outline, which gives 20 extra "silkscreen clipped" warnings next to vias. They are cosmetic; the factory trims silkscreen there.
+- The outlines of the beads and of the unfitted capacitor pads are removed from the silkscreen in their footprint files.
 - New silkscreen labels: `VBUS`, `5V`, `POE` at the three test pads.
-- Rule check after the rework: 0 errors, 0 unconnected. Warnings: 7 silkscreen at the board edge, 22 silkscreen over a mask opening (7 before), 31 silkscreen overlaps (26 before), 1 footprint differs from library (before too).
+- Rule check after the rework and the spacing change below: 0 errors, 0 unconnected. Warnings as before the rework: 7 silkscreen at the board edge, 7 silkscreen over a mask opening, 26 silkscreen overlaps, 1 footprint differs from library.
 
 ### Net names
 
@@ -354,4 +354,8 @@ Left out for v1: a fuse or eFuse on VBUS, higher-power bias resistors, a separat
 | Manufacturing files (`ato build -t mfg-data`) | Gerbers for 4 copper layers, drill files, parts list (59 lines) and placement file (228 placements) are generated in `build/builds/default/`. Every part in the parts list has a placement. The five unfitted pads (C91, C93, C95, C97, C99) are in the placement file but not in the parts list, so JLCPCB will show them as unmatched: leave them unplaced |
 
 The `mfg-data` build rewrites some text angles in the board file (90° → 270°). That change is not kept.
+
+### Switch spacing (2026-12-07)
+
+JLCPCB's placement preview showed each port's power switch very close to its 1 µF capacitor and 1 kΩ pull-down: 0.18 mm and 0.14 mm pad to pad. The close pads are on the same net, so it was not a fault, but there was no room for solder mask between them. The capacitor and resistor were moved 0.6 mm away from the switch on all five ports, in two steps (gaps now 0.78 mm and 0.74 mm), and their ground pads were reconnected to the ground via beside them. This also removed the 20 extra silkscreen warnings. The Gerbers and the placement file were regenerated; the parts list did not change.
 

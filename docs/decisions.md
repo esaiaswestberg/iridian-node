@@ -220,3 +220,28 @@ Ethernet area, reworked (same day):
   - Added labels: `IRIDIAN NODE`, `v0.2`, `DMX 1` to `DMX 5`, LED numbers `1` to `5`, `BOOT`, `RESET`, `SWD` with `CLK GND DIO`, `OLED` with `GND 3V3 SCL SDA`, `QWIIC`, test pads `3V3 GND D+ D-`, and `USB` / `ETH` at the mode switch.
   - **Mode switch convention (new, for the firmware):** slider towards pin 1 (the `USB` label, GPIO31 low) selects USB; towards pin 3 (`ETH`, GPIO31 high) selects Ethernet. The spec does not say which side is which; this fixes it on the board.
   - Remaining silkscreen warnings (40) are part outlines from the footprints: connector outlines that reach past the board edge, and outlines of closely packed parts touching each other. They do not affect manufacture; JLCPCB clips silkscreen at pads and edges.
+
+### 3D model positions (2026-12-07)
+
+In KiCad's 3D view several connectors sat beside or below their pads. Each model's pins were measured against the pads on the board (from a 3D export). In every case **the pads were right and only the picture was shifted**; nothing was moved or re-routed. The models' offsets were corrected in `parts/` and on the board:
+
+| Part | What was wrong in the view | Model offset now (x, y, z mm) |
+| --- | --- | --- |
+| RJ45 jack (RJ1) | 13.5 mm too low (body inside the board) | 0, −2.59, 13.52 |
+| USB-C (USBC1) | 2.5 mm too far in, 0.85 mm too high (legs on top of the board) | 0, −2.47, 0 |
+| SWD header (H1) | One pin pitch (2.54 mm) to the left | 2.54, 0, 0 |
+| Qwiic connector (CN1) | 1.5 mm along its pin row | −1.5, 0, 0 |
+| Mode switch (SW3) | 0.2 mm off its pegs | 0, −0.55, 0 |
+| PoE module (U13) | 5.2 mm towards the back edge | 0.80, 4.78, 0 |
+| XLR (five) | Not shown at all: the model file was named `10`, with no extension. Renamed to `NC5FAH.step`. It was also 4.8 mm too far forward and 12.6 mm too low | 0.64, −1.42, 12.64 |
+| Ferrite bead (L1), power mux (U12) | Slightly sunk into the board | z 0.25 / 0.13 |
+
+- After the correction every model pin is within 0.05 mm of its pad or hole, and no two bodies overlap. Neighbouring XLR bodies have 1.0 mm of air between them.
+- The 0402 / 0603 / 0805 / 1206 capacitors are still drawn half sunk into the board. Their footprints come from the parts picker and are rewritten on every build, so a fix does not stick. It is cosmetic.
+- What the corrected view shows, for the enclosure: the USB-C shell reaches 1.0 mm past the back edge, the mode switch knob 0.9 mm, the RJ45 is flush. The front of the XLR model is 4.8 mm in front of the board edge and its top is 29.8 mm above the board. Check these against Neutrik's drawing when the enclosure is designed.
+- `ato build` keeps these offsets. If `parts/` is ever re-fetched, they have to be set again.
+
+### Logo (2026-12-07)
+
+- `IRIDIAN NODE` (now 1.3 mm high) and `v0.2` moved from the middle of the board to the free corner above and right of the USB-C connector.
+- A logo was added above them: an `IN` monogram (the letters I and N as one bold mark, the N with pointed corners reaching past the letter height), 7.7 mm wide, 7.0 mm letter height and 11.2 mm over the points, with 1.2 mm strokes. It is drawn directly on the front silkscreen as two filled shapes. It sits over one trace and no pads. (A five-blade iris was tried first and dropped.)

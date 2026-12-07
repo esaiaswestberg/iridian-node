@@ -387,9 +387,9 @@
 		(layers "*.Cu" "*.Mask")
 		(uuid "915f9863-ba8c-4428-841d-0fbe4fe56c62")
 	)
-	(model "${KIPRJMOD}/../../parts/Neutrik_NC5FAH/10"
+	(model "${KIPRJMOD}/../../parts/Neutrik_NC5FAH/NC5FAH.step"
 		(offset
-			(xyz 0.6 3.4 0)
+			(xyz 0.64 -1.42 12.64)
 		)
 		(scale
 			(xyz 1 1 1)

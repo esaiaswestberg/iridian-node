@@ -215,7 +215,7 @@
 	)
 	(model "${KIPRJMOD}/../../parts/SHOU_HAN_MSK12C02/SW-SMD_3P-L6.6-W2.7-LS7.8-P1.50.step"
 		(offset
-			(xyz 0 -0.75 0)
+			(xyz 0 -0.55 0)
 		)
 		(scale
 			(xyz 1 1 1)

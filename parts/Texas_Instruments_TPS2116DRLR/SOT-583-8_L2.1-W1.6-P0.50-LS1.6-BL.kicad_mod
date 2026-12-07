@@ -159,7 +159,7 @@
 	)
 	(model "${KIPRJMOD}/../../parts/Texas_Instruments_TPS2116DRLR/SOT-583-8_L2.1-W1.6-P0.50-LS1.6-BL.step"
 		(offset
-			(xyz 0 0 -0)
+			(xyz 0 0 0.13)
 		)
 		(scale
 			(xyz 1 1 1)

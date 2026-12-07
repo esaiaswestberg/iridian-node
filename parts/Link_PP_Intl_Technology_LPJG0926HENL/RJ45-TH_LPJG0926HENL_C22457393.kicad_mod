@@ -256,7 +256,7 @@
 	)
 	(model "${KIPRJMOD}/../../parts/Link_PP_Intl_Technology_LPJG0926HENL/RJ45-TH_DGUK111Q340AB2A1D2-2.5G.STEP"
 		(offset
-			(xyz 0 -2.59 0)
+			(xyz 0 -2.59 13.52)
 		)
 		(scale
 			(xyz 1 1 1)

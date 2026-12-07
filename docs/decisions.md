@@ -184,7 +184,7 @@ Layers and rules:
 Still weak, to improve by hand or accept for the first board:
 
 - **USB data pair:** 70 mm and 94 mm, not routed side by side, 2 and 4 vias. Likely fine at full speed (12 Mbit/s), but it should be a matched pair. (Re-routed since, see "Pair clean-up" below.)
-- **Ethernet pairs:** 15 to 23 mm each, 1 to 3 vias, not routed as matched pairs.
+- **Ethernet pairs:** 15 to 23 mm each, 1 to 3 vias, not routed as matched pairs. (Reworked since, see "Pair clean-up" below.)
 - **Crystal traces:** RP2350B about 10 mm each without vias; W5500 14 mm and 22 mm, one with 2 vias. Shorter would be better.
 - The chassis trace on the left edge has a short unused tail (KiCad "dangling track" warning). Harmless.
 - Silkscreen is not tidied (text overlaps pads and other text).
@@ -200,6 +200,12 @@ USB data pair, re-routed:
 - Long-run lengths: D− 38 mm, D+ 46 mm. The 8 mm difference is where the pair splits to reach the two resistors, which sit 6.5 mm apart. At full speed (12 Mbit/s) this is far inside the limit.
 - Not changed: the short connections around the USB-C connector (joining the two D+ pins and the two D− pins, ESD diode, test pads). The link to the second D+ pin loops around the connector (about 25 mm). Harmless at full speed; a tidier link needs the connector area re-placed.
 
-Tried and left as it was:
+Ethernet area, reworked (same day):
 
-- **Ethernet pairs and W5500 crystal.** KiCad's interactive pair router could only snake the transmit pair around the parts and traces packed between the W5500 and the jack. A clean pair there needs those parts (pull-ups, series capacitors, terminations) re-placed first. The autorouted traces (15 to 23 mm) stay. At 100 Mbit/s this is acceptable for a first board.
+- Seen from the W5500, both Ethernet pairs and the crystal pins are in the opposite left/right order to the jack pins and crystal pads they connect to. That is why neither the autorouter nor KiCad's pair router could make clean pairs. The fix is one layer change on one trace of each pair right at the jack (the jack pins are through-hole, so the bottom layer reaches them), and turning the crystal by 180°.
+- Parts moved: the receive terminations (R30, R31) and series capacitors (C45, C46) now sit in line below the W5500's receive pins; the transmit pull-ups (R33, R34) sit beside the transmit pair; two decoupling capacitors (C57, C52) sit directly at supply pins 3/4 and 8/9; the centre-tap parts (R26, C43) sit between the pairs; the 10 uF bulk capacitor (C42) and the receive-termination capacitor (C44) moved to the free space left of the chip. Crystal X1 turned 180°, with R35 and C51 moved next to it.
+- Transmit pair: side by side on the top layer from the chip to the jack. TX+ 12.7 mm with no via, TX- 15.3 mm with one via (lengths include the short stubs to the pull-ups).
+- Receive pair: 4.1 mm each from chip to capacitors; from the capacitors to the jack RX+ 8.7 mm with no via, RX- 11.9 mm with one via.
+- W5500 crystal: 4.5 mm and 7.9 mm including the links to the load capacitors, no vias (was 14 mm and 22 mm with 2 vias).
+- The small supply and bias nets around them (3.3 VA, centre tap, receive termination, EXRES) were re-run with the autorouter with all other traces locked.
+- The 2 to 3 mm length differences inside each pair are from the layer swap at the jack. At 100 Mbit/s that is far inside the limit.

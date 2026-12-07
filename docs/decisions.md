@@ -151,7 +151,41 @@ Deviation from the spec: the status LEDs and the OLED socket are not on the fron
 Open points for the layout:
 
 - **Layout is done in KiCad 9, not KiCad 10** (decided 2026-12-07). atopile 0.15.9 reads and writes the KiCad 9 board format. Once KiCad 10 saves the board, `ato build` fails with "UnexpectedType in kicad.pcb.Layer field 'tenting'". KiCad 10 was removed and KiCad 9.0.9 installed in its place. Tested: a board saved from KiCad 9.0.9 builds, and placement, nets, layers and the keep-out are unchanged afterwards.
-- The board-edge position of the USB-C socket and the RJ45 jack is taken from the footprints, not yet checked against the drawings.
 - No mounting holes yet (they depend on the enclosure).
-- Keep-outs around the PoE input side (DP9700 pins 1–6 and the jack's VC pins) are still to be drawn.
-- The slide direction of the mode switch relative to the board edge is not checked.
+- Six mounting-style holes in the USB-C, mode switch and RJ45 footprints are drawn as plated holes with no copper ring, which KiCad reports as "annular width" errors. They are harmless; change them to non-plated holes before ordering.
+- The RJ45 jack's shield pins sit 0.38 mm from its PoE pins. That spacing is inside the part and cannot be changed in the layout.
+
+Added on 2026-12-07, second pass:
+
+- **Connector positions checked against the drawings.** USB-C: board edge 5.79 mm in front of the rear shell pegs, as placed. RJ45: front face 10.8 mm in front of the two large pegs, flush with the board edge. Mode switch: moved to the back edge so the knob (on the side away from its three pins) overhangs it.
+- **Design rules** set for JLCPCB's 4-layer process: 0.15 mm minimum track and gap (0.2 mm used by default), vias 0.6 mm with 0.3 mm holes, copper 0.3 mm from the board edge. Power nets use 0.5 mm tracks, PoE 0.6 mm.
+- **Isolation rules** (`layouts/default/default.kicad_dru`): 1.2 mm between the PoE input nets and everything else, 1.5 mm between each DMX port's isolated side and everything else. These replace the planned PoE keep-out drawing.
+- **Planes:** inner layer 1 is ground, inner layer 2 is 3.3 V, the bottom layer is also filled with ground. Each DMX port has its own isolated ground fill on inner layer 1 and the bottom layer, in front of the barrier.
+
+### Routing, second draft (2026-12-07)
+
+Routed with the Freerouting 2.6.0 autorouter, then checked in KiCad 9. Every connection is routed and KiCad's design rule check reports no errors apart from the six plated-hole nits listed above. It is still a draft: read "Still weak" before ordering.
+
+Floorplan (changed from the first placement pass, to suit the RP2350B's pinout):
+
+- RJ45 jack, W5500 and mode switch on the left; USB-C, power mux and 3.3 V regulator on the right; PoE module between them along the back edge with its input pins towards the jack.
+- The RP2350B is turned so GPIO0–14 (DMX) face the XLRs, USB and flash pins face right, and the crystal and W5500 pins face left.
+- Both crystals sit next to their chip's crystal pins. Small parts keep clear of the RP2350B, flash and W5500 so traces can get out.
+- The 3.3 V regulator's inductor sits beside its switch pin (switch-node trace 2.6 mm, no vias).
+
+Layers and rules:
+
+- Top and bottom carry all signals. Inner layer 1 is a solid ground plane and inner layer 2 a solid 3.3 V plane; no tracks on either. The bottom layer is also filled with ground. Each DMX port has its own isolated ground fill on inner layer 1 and the bottom layer.
+- 5 V nets (USB 5 V, PoE module output, 5 V rail) are 0.8 mm wide, narrowing only where they enter small pads.
+- The chassis connection (XLR shells to the RJ45 shield) runs along the front edge and down the left edge, outside the isolated port areas. The isolation barrier stops 2.5 mm short of each board edge to let it past.
+- **PoE spacing rule lowered from 1.2 mm to 0.8 mm.** The PoE traces have to pass between the jack's own pins, where 0.8 to 1.2 mm is all there is, and the jack's shield pins are only 0.38 mm from its PoE pins. To revisit before any CE high-voltage (hipot) test.
+- Via hole spacing set to 0.25 mm (JLCPCB's limit), not the 0.5 mm first entered.
+
+Still weak, to improve by hand or accept for the first board:
+
+- **USB data pair:** 70 mm and 94 mm, not routed side by side, 2 and 4 vias. Likely fine at full speed (12 Mbit/s), but it should be a matched pair.
+- **Ethernet pairs:** 15 to 23 mm each, 1 to 3 vias, not routed as matched pairs.
+- **Crystal traces:** RP2350B about 10 mm each without vias; W5500 14 mm and 22 mm, one with 2 vias. Shorter would be better.
+- The chassis trace on the left edge has a short unused tail (KiCad "dangling track" warning). Harmless.
+- Silkscreen is not tidied (text overlaps pads and other text).
+- The autorouter had usage analytics on by default; it was switched off in its settings file after the first three runs.

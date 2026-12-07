@@ -1,0 +1,12 @@
+(version 1)
+
+# PoE input side (48 V from the cable) against everything else.
+# Pad-to-pad spacing is fixed by the jack and the module, so it is not checked.
+(rule "PoE isolation"
+  (condition "A.NetClass == 'PoE' && B.NetClass != 'PoE' && !(A.Type == 'Pad' && B.Type == 'Pad')")
+  (constraint clearance (min 0.8mm)))
+
+# Each DMX port's isolated side against logic, chassis and the other ports
+(rule "DMX port isolation"
+  (condition "A.NetClass == 'Iso?' && B.NetClass != A.NetClass")
+  (constraint clearance (min 1.5mm)))

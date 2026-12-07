@@ -257,14 +257,14 @@
 		(layers "*.Cu" "*.Mask")
 		(uuid "e2168723-14e4-4bab-bc4c-5d87834c05ce")
 	)
-	(pad "" thru_hole circle
+	(pad "" np_thru_hole circle
 		(at -2.9 -1.21)
 		(size 0.6 0.6)
 		(drill 0.6)
 		(layers "*.Cu" "*.Mask")
 		(uuid "61010434-6ef5-49fe-a28e-a2e1e9989052")
 	)
-	(pad "" thru_hole circle
+	(pad "" np_thru_hole circle
 		(at 2.9 -1.21)
 		(size 0.6 0.6)
 		(drill 0.6)

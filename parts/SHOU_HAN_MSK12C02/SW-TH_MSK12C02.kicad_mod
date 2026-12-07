@@ -199,14 +199,14 @@
 		(layers "F.Cu" "F.Paste" "F.Mask")
 		(uuid "abf68df4-5b95-4185-9fe7-0c3c79deb1e8")
 	)
-	(pad "" thru_hole circle
+	(pad "" np_thru_hole circle
 		(at -1.5 0.55)
 		(size 0.9 0.9)
 		(drill 0.9)
 		(layers "*.Cu" "*.Mask")
 		(uuid "c2c78e26-6f55-4efc-92f4-564e32e496ed")
 	)
-	(pad "" thru_hole circle
+	(pad "" np_thru_hole circle
 		(at 1.5 0.55)
 		(size 0.9 0.9)
 		(drill 0.9)

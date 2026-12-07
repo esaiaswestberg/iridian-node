@@ -209,3 +209,14 @@ Ethernet area, reworked (same day):
 - W5500 crystal: 4.5 mm and 7.9 mm including the links to the load capacitors, no vias (was 14 mm and 22 mm with 2 vias).
 - The small supply and bias nets around them (3.3 VA, centre tap, receive termination, EXRES) were re-run with the autorouter with all other traces locked.
 - The 2 to 3 mm length differences inside each pair are from the layer swap at the jack. At 100 Mbit/s that is far inside the limit.
+
+### Pre-order clean-up (2026-12-07)
+
+- **Six mounting holes made non-plated** in the USB-C, mode switch and RJ45 footprints (in `parts/` and on the board). The rule check now reports no errors.
+- **Chassis trace tail removed** (the trace on the left edge now ends at its via).
+- **Silkscreen tidied:**
+  - Part numbers of all resistors, capacitors, small inductors, diodes, LEDs, test pads and XLRs are hidden. There is no room for them between 0402 parts. Use the fabrication layer or the placement file to find a part.
+  - Part numbers of chips, connectors, buttons, the crystal and the PoE module are kept, 0.8 mm high.
+  - Added labels: `IRIDIAN NODE`, `v0.2`, `DMX 1` to `DMX 5`, LED numbers `1` to `5`, `BOOT`, `RESET`, `SWD` with `CLK GND DIO`, `OLED` with `GND 3V3 SCL SDA`, `QWIIC`, test pads `3V3 GND D+ D-`, and `USB` / `ETH` at the mode switch.
+  - **Mode switch convention (new, for the firmware):** slider towards pin 1 (the `USB` label, GPIO31 low) selects USB; towards pin 3 (`ETH`, GPIO31 high) selects Ethernet. The spec does not say which side is which; this fixes it on the board.
+  - Remaining silkscreen warnings (40) are part outlines from the footprints: connector outlines that reach past the board edge, and outlines of closely packed parts touching each other. They do not affect manufacture; JLCPCB clips silkscreen at pads and edges.

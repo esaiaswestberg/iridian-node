@@ -1,0 +1,30 @@
+; DMX512 transmitter: makes a whole packet, so its timing does not depend on
+; the processor. 2 MHz clock: one cycle is 0.5 us, one bit (4 us) is 8 cycles.
+;
+; Feed it the number of slots minus one (a 32-bit word), then each slot in the
+; low 8 bits of a word. The start code counts as a slot. If a slot comes late,
+; the line waits at idle, which DMX allows.
+;
+; The tests run this file in a simulator (tests/test_dmx_pio.c), which knows
+; only the instructions used here.
+
+.program dmx_out
+.wrap_target
+    pull block              ; idle until a packet comes
+    set pins, 0        [31] ; break: 32 + 4 + 4 + 10 * 32 = 360 cycles, 180 us
+    out y, 32          [3]
+    set x, 9           [3]
+break:
+    jmp x-- break      [31]
+    set pins, 1        [29] ; mark after break: 30 + 2 = 32 cycles, 16 us
+slot:
+    pull block
+    set x, 7
+    set pins, 0        [7]  ; start bit
+bit:
+    out pins, 1             ; data bits, least significant first
+    jmp x-- bit        [6]
+    set pins, 1        [12] ; two stop bits: 13 + jmp + pull + set = 16 cycles
+    jmp y-- slot
+    irq nowait 0 rel        ; packet done
+.wrap

@@ -392,7 +392,7 @@ Differences from the spec:
 
 | Topic | Spec | Firmware | Reason |
 | --- | --- | --- | --- |
-| DMX break | At least 92 µs | 176 µs | E1.20 table 3-1 requires 176–352 µs for every packet an RDM controller sends, ordinary DMX included. It still meets the spec's minimum |
+| DMX break | At least 92 µs | 180 µs | E1.20 table 3-1 requires 176–352 µs for every packet an RDM controller sends, ordinary DMX included. It still meets the spec's minimum |
 | Time between packets | Not given | 176 µs | E1.20 table 3-2. With the longer break, a full frame refreshes at 43.6 Hz, still "about 44 Hz" |
 
 Default Art-Net universes are 1–5, not 0–4 (decided 2026-12-08, and `spec.md` updated). Art-Net now calls universe 0 deprecated (valid range 1–32 767) to match sACN, and both protocols now use the same numbers. The firmware has no defaults in code yet.
@@ -407,3 +407,15 @@ Choices the spec leaves open:
 | Data with other start codes | Not put on the DMX output | Fixtures could take it for light levels |
 | ArtPollReply | One reply per port, with bind index 1–5 | A reply holds at most four ports |
 | RDM discovery on a noisy line | Gives up, and says so | Noise looks like a collision everywhere, so the search would never end |
+
+## Firmware live DMX output (2026-12-08)
+
+| Topic | Choice | Reason |
+| --- | --- | --- |
+| Ports on a 0.5 A USB source | Ports 1–3 in USB mode, 1–2 in Ethernet mode | The spec's typical figures (85 or 175 mA for the board, 92 mA per port) with a tenth of the supply kept in reserve. Measure on the first boards and adjust in `core/power_budget.c` |
+| Unknown USB source | Treated as 0.5 A | Safe guess |
+| Change in the USB offer | Must last 50 ms | USB power messages use the same CC lines and could look like a lower offer, which would turn lights off |
+| Turning ports on | One per 100 ms; 1 s wait after ports had to go off | Spreads the inrush; stops a supply at its limit from flickering |
+| Too little power | Ports go off at once, in mid-frame | An overloaded supply would take the whole board down |
+| Break and mark-after-break | 180 and 16 µs | A little above E1.20's minimums (176 and 12 µs), to allow for clock error and slow edges |
+| Port stopped by signal loss | Driver off, line left to the bias resistors | Looks to fixtures like an unplugged cable |

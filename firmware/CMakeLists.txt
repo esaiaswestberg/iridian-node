@@ -1,4 +1,5 @@
-# Iridian Node bring-up firmware (Raspberry Pi Pico SDK 2.x, C).
+# Iridian Node firmware (Raspberry Pi Pico SDK 2.x, C). Two programs: bringup
+# (board tests) and iridian_node (the product).
 cmake_minimum_required(VERSION 3.13)
 
 # The board definition for the Iridian Node lives in boards/.
@@ -7,7 +8,7 @@ set(PICO_BOARD_HEADER_DIRS ${CMAKE_CURRENT_LIST_DIR}/boards)
 
 include(pico_sdk_import.cmake)
 
-project(iridian_node_bringup C CXX ASM)
+project(iridian_node_firmware C CXX ASM)
 set(CMAKE_C_STANDARD 11)
 
 pico_sdk_init()
@@ -38,3 +39,27 @@ pico_enable_stdio_uart(bringup 0)
 
 # Produces bringup.uf2 for drag-and-drop in USB boot mode.
 pico_add_extra_outputs(bringup)
+
+# --- The product firmware ---
+add_subdirectory(core)
+
+add_executable(iridian_node
+    app/main.c
+    app/dmx_hw.c
+    app/supply.c
+)
+pico_generate_pio_header(iridian_node ${CMAKE_CURRENT_LIST_DIR}/app/dmx_out.pio)
+target_include_directories(iridian_node PRIVATE src)   # pins.h
+target_compile_options(iridian_node PRIVATE -Wall -Wextra)
+target_link_libraries(iridian_node
+    iridian_core
+    pico_stdlib
+    pico_bootrom
+    pico_multicore
+    hardware_adc
+    hardware_dma
+    hardware_pio
+)
+pico_enable_stdio_usb(iridian_node 1)
+pico_enable_stdio_uart(iridian_node 0)
+pico_add_extra_outputs(iridian_node)

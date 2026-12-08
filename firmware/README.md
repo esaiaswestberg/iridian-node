@@ -3,7 +3,8 @@
 | Folder | What it is |
 | --- | --- |
 | `src/`, `boards/` | Bring-up firmware: tests the hardware of the first boards |
-| `core/` | Start of the product firmware: the protocol code, which needs no board |
+| `app/` | Product firmware, not finished: so far it sends live DMX |
+| `core/` | The part of the product firmware that needs no board |
 | `tests/` | Tests of `core/` that run on the computer |
 
 ## Bring-up firmware
@@ -29,7 +30,8 @@ cmake -S firmware -B firmware/build -G Ninja -DPICO_SDK_PATH=/path/to/pico-sdk
 cmake --build firmware/build
 ```
 
-The result is `firmware/build/bringup.uf2`.
+The results are `firmware/build/bringup.uf2` and the product firmware,
+`firmware/build/iridian_node.uf2`.
 
 ### Load
 
@@ -64,6 +66,34 @@ receive, feed it from another DMX source and run `rx`.
   off, so the unpowered ADM2587E is not fed through its inputs.
 - Pin numbers are only in `src/pins.h` and must match `main.ato`.
 
+## Product firmware
+
+`iridian_node.uf2` sends DMX on all ports at about 44 frames a second. It is
+built and loaded like the bring-up firmware. Every channel is 0 at start.
+
+There is no USB or Ethernet link yet, so levels are set on a console on the
+USB-C port. `P` is a port (1-5) or `all`.
+
+| Command | What it does |
+| --- | --- |
+| `status` | Power source, and what each port is doing |
+| `set P C L` | Channel C (1-512) to level L (0-255) |
+| `fill P L` | Every channel to level L |
+| `loss P hold` / `fade` / `stop` | What the port does on signal loss |
+| `end P` | Acts as if the source had stopped |
+| `boot` | Restart in USB boot mode |
+
+Levels set by hand count as a signal, so 10 s after the last command the port
+goes into signal loss. The default, hold, keeps the levels.
+
+How it works:
+
+- Core 1 only sends DMX. Core 0 does everything else.
+- `dmx_out.pio` makes the whole signal in hardware, one state machine per port,
+  fed by DMA. The processor only starts each frame.
+- Ports come on one at a time. From a source that offers only 0.5 A, only the
+  first three come on (two in Ethernet mode).
+
 ## Protocol core
 
 `core/` is plain C11 with no Pico SDK and no hardware access, so it can be
@@ -73,6 +103,8 @@ use it.
 | File | What it does |
 | --- | --- |
 | `dmx` | One universe of data per port; DMX timing and refresh rate |
+| `dmx_output` | Runs one port's output: power, frames, signal loss |
+| `power_budget` | How many ports the power source can feed |
 | `rdm` | RDM packets: encode, decode, checksum, UIDs, discovery messages |
 | `rdm_discovery` | Finds every RDM device on a port by binary search |
 | `artnet` | ArtPoll, ArtPollReply, ArtDmx and ArtAddress: read and write |

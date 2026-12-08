@@ -12,10 +12,12 @@ endif()
 add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/../core core)
 enable_testing()
 
-foreach(name dmx rdm rdm_discovery artnet sacn signal_loss)
+foreach(name dmx rdm rdm_discovery artnet sacn signal_loss dmx_output dmx_pio power_budget)
     add_executable(test_${name} test_${name}.c)
     target_compile_options(test_${name} PRIVATE -Wall -Wextra)
     target_link_libraries(test_${name} iridian_core)
+    target_compile_definitions(test_${name} PRIVATE
+        FIRMWARE_DIR="${CMAKE_CURRENT_LIST_DIR}/..")
     add_test(NAME ${name} COMMAND test_${name})
     set_tests_properties(${name} PROPERTIES TIMEOUT 60)
 endforeach()

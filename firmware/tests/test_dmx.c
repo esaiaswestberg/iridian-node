@@ -11,8 +11,8 @@ static void timing_meets_spec(void) {
 
 static void frame_duration(void) {
     struct dmx_timing t = DMX_TIMING_DEFAULT;
-    CHECK_EQ(dmx_frame_us(&t, 512), 176 + 12 + 513 * 44);
-    CHECK_EQ(dmx_frame_us(&t, 0), 176 + 12 + 44);
+    CHECK_EQ(dmx_frame_us(&t, 512), 180 + 16 + 513 * 44);
+    CHECK_EQ(dmx_frame_us(&t, 0), 180 + 16 + 44);
     CHECK_EQ(dmx_frame_us(&t, 1000), dmx_frame_us(&t, 512));
     // The spec's own minimums, for comparison: 44.1 Hz.
     struct dmx_timing spec = {92, 12, 0};

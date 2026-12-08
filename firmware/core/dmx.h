@@ -35,9 +35,10 @@ struct dmx_timing {
     uint32_t gap_us;   // idle time after the last slot
 };
 
-// The timing we use: the shortest that E1.20 allows.
+// The timing we use, set by app/dmx_out.pio: just above the shortest break and
+// mark that E1.20 allows.
 #define DMX_TIMING_DEFAULT \
-    ((struct dmx_timing){DMX_MIN_BREAK_US, DMX_MIN_MAB_US, DMX_MIN_GAP_US})
+    ((struct dmx_timing){180, 16, DMX_MIN_GAP_US})
 
 bool dmx_timing_valid(const struct dmx_timing *t);
 

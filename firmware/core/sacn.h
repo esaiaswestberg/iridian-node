@@ -1,8 +1,6 @@
 // sACN (ANSI E1.31) data packets: parsing.
 //
-// NOT YET CHECKED against the standard itself, which could not be downloaded.
-// The layout follows two open-source implementations that agree with each
-// other: ETCLabs/sACN and hhromic/libe131. See docs/decisions.md.
+// Checked against ANSI E1.31-2025.
 #ifndef SACN_H
 #define SACN_H
 
@@ -18,6 +16,10 @@
 #define SACN_MAX_PACKET       (SACN_HEADER_SIZE + 512)
 #define SACN_CID_SIZE         16
 #define SACN_SOURCE_NAME_SIZE 64
+
+// A source silent for this long is lost. Use it as the signal-loss timeout on
+// a port fed by sACN (Art-Net needs a longer one).
+#define SACN_LOSS_TIMEOUT_MS  2500u
 
 enum sacn_result {
     SACN_OK,
@@ -46,6 +48,7 @@ struct sacn_data {
 enum sacn_result sacn_parse_data(const uint8_t *buf, size_t len, struct sacn_data *d);
 
 // False for a repeated packet or one that arrived late (0 to 19 behind).
+// Compare only packets from the same sender and universe.
 bool sacn_sequence_ok(uint8_t last, uint8_t sequence);
 
 // The multicast address for a universe: 239.255.hi.lo. False if out of range.

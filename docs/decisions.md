@@ -382,7 +382,11 @@ Notes:
 
 `firmware/core/` was checked against Art-Net 4 release 1.4, revision 1.4dp (23 Oct 2025), and ANSI E1.20-2010 (RDM).
 
-**sACN is not yet checked against the standard.** ESTA's site refuses automatic downloads of ANSI E1.31-2018. The packet layout follows two open-source implementations that agree (ETCLabs/sACN and hhromic/libe131); the rule for late packets comes from libe131 alone. Check both when the PDF is at hand.
+sACN was checked against ANSI E1.31-2025 on 2026-12-08. The packet layout, field checks, late-packet rule and multicast addresses all match. Three things came out of it:
+
+- A silent sACN source counts as lost after 2.5 s (`SACN_LOSS_TIMEOUT_MS`), not the 10 s used for Art-Net.
+- **Open:** section 10.2.2 requires a setting that stops DMX output altogether when all sources are lost. The spec has only hold and fade, which the standard allows as extras. Without it, the product does not fully comply with E1.31.
+- When several sources send the same universe, the highest priority wins. How ties are handled must be stated in the user documentation (section 6.2.3). Not written yet.
 
 Differences from the spec:
 
@@ -397,7 +401,7 @@ Choices the spec leaves open:
 
 | Topic | Choice | Reason |
 | --- | --- | --- |
-| Signal-loss timeout | 10 s | An Art-Net source may repeat unchanged data as seldom as every 4 s |
+| Signal-loss timeout (Art-Net) | 10 s | An Art-Net source may repeat unchanged data as seldom as every 4 s |
 | Fade to blackout | 2 s | Our choice; a setting |
 | Frames shorter than 512 channels | The rest become 0 | Nothing stale stays on the output |
 | Data with other start codes | Not put on the DMX output | Fixtures could take it for light levels |

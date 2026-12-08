@@ -9,7 +9,8 @@
 #include "dmx.h"
 
 // The spec gives no times, so these are our choice. 10 s because Art-Net lets
-// a source repeat unchanged data as seldom as every 4 s.
+// a source repeat unchanged data as seldom as every 4 s. For sACN, use
+// SACN_LOSS_TIMEOUT_MS instead.
 #define SIGNAL_LOSS_DEFAULT_TIMEOUT_MS 10000u
 #define SIGNAL_LOSS_DEFAULT_FADE_MS    2000u
 

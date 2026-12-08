@@ -2,6 +2,7 @@
 #include "test.h"
 
 static const struct signal_loss_config HOLD = {SIGNAL_LOSS_HOLD, 1000, 2000};
+static const struct signal_loss_config STOP = {SIGNAL_LOSS_STOP, 1000, 2000};
 static const struct signal_loss_config FADE = {SIGNAL_LOSS_FADE, 1000, 2000};
 
 static void default_is_hold(void) {
@@ -111,6 +112,77 @@ static void terminated(void) {
     CHECK_EQ(signal_loss_update(&s, 20), 255);
 }
 
+static void stop_mode(void) {
+    struct signal_loss s;
+    signal_loss_init(&s, STOP);
+    CHECK(signal_loss_sending(&s));
+    signal_loss_frame(&s, 0);
+    CHECK_EQ(signal_loss_update(&s, 999), 255);
+    CHECK(signal_loss_sending(&s));
+    CHECK_EQ(signal_loss_update(&s, 1000), 0);   // at once, no fade
+    CHECK_EQ(s.state, SIGNAL_STOPPED);
+    CHECK(!signal_loss_sending(&s));
+    signal_loss_update(&s, 100000000);
+    CHECK(!signal_loss_sending(&s));
+    signal_loss_frame(&s, 100000001);
+    CHECK(signal_loss_sending(&s));
+    CHECK_EQ(signal_loss_update(&s, 100000001), 255);
+    signal_loss_terminated(&s, 100000002);
+    CHECK(!signal_loss_sending(&s));
+}
+
+static void other_modes_keep_sending(void) {
+    struct signal_loss s;
+    signal_loss_init(&s, HOLD);
+    signal_loss_frame(&s, 0);
+    signal_loss_update(&s, 9000);
+    CHECK(signal_loss_sending(&s));
+    signal_loss_init(&s, FADE);
+    signal_loss_frame(&s, 0);
+    signal_loss_update(&s, 2000);
+    CHECK(signal_loss_sending(&s));
+    signal_loss_update(&s, 9000);
+    CHECK_EQ(s.state, SIGNAL_BLACKOUT);
+    CHECK(signal_loss_sending(&s));
+}
+
+static void switching_to_and_from_stop(void) {
+    struct signal_loss s;
+    // Before any data, and while live, it changes nothing yet.
+    signal_loss_init(&s, HOLD);
+    signal_loss_set_config(&s, STOP, 0);
+    CHECK_EQ(s.state, SIGNAL_NONE);
+    signal_loss_frame(&s, 0);
+    signal_loss_set_config(&s, STOP, 1);
+    CHECK_EQ(s.state, SIGNAL_LIVE);
+    // While holding, fading or blacked out, it stops at once.
+    static const struct { uint32_t at; enum signal_state before; } cases[] = {
+        {2000, SIGNAL_FADING}, {9000, SIGNAL_BLACKOUT},
+    };
+    for (int i = 0; i < 2; i++) {
+        signal_loss_init(&s, FADE);
+        signal_loss_frame(&s, 0);
+        signal_loss_update(&s, cases[i].at);
+        CHECK_EQ(s.state, cases[i].before);
+        signal_loss_set_config(&s, STOP, cases[i].at);
+        CHECK(!signal_loss_sending(&s));
+    }
+    signal_loss_init(&s, HOLD);
+    signal_loss_frame(&s, 0);
+    signal_loss_update(&s, 2000);
+    signal_loss_set_config(&s, STOP, 2000);
+    CHECK(!signal_loss_sending(&s));
+    // Once stopped, only data starts it again.
+    signal_loss_set_config(&s, HOLD, 3000);
+    CHECK_EQ(signal_loss_update(&s, 3000), 0);
+    CHECK(!signal_loss_sending(&s));
+    signal_loss_set_config(&s, FADE, 4000);
+    CHECK_EQ(signal_loss_update(&s, 4000), 0);
+    CHECK(!signal_loss_sending(&s));
+    signal_loss_frame(&s, 5000);
+    CHECK(signal_loss_sending(&s));
+}
+
 static void clock_wraps(void) {
     struct signal_loss s;
     uint32_t t0 = UINT32_MAX - 500;
@@ -176,6 +248,9 @@ int main(void) {
     RUN(late_update_fades_from_moment_of_loss);
     RUN(zero_fade_time);
     RUN(terminated);
+    RUN(stop_mode);
+    RUN(other_modes_keep_sending);
+    RUN(switching_to_and_from_stop);
     RUN(clock_wraps);
     RUN(frame_stamped_just_ahead);
     RUN(setting_changed_while_lost);

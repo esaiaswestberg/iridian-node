@@ -77,7 +77,7 @@ use it.
 | `rdm_discovery` | Finds every RDM device on a port by binary search |
 | `artnet` | ArtPoll, ArtPollReply, ArtDmx and ArtAddress: read and write |
 | `sacn` | sACN data packets: read |
-| `signal_loss` | Hold the last frame or fade to blackout when the source goes silent |
+| `signal_loss` | Hold the last frame, fade to blackout or stop sending when the source goes silent |
 
 The rest of the firmware gives it bytes and the time, and it gives back data.
 `rdm_discovery_step` sends one request per call through a function the caller

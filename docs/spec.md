@@ -67,7 +67,7 @@ Firmware is written in C on the Raspberry Pi Pico SDK. One core handles the host
 - **RDM:** discovery, GET and SET per port. RDM is reachable over the USB protocol and over Art-Net (ArtTodRequest, ArtTodData and ArtRdm).
 - **USB protocol:** a vendor-specific USB class with bulk endpoints. Frames carry a universe number, DMX data, RDM requests and replies, status, and update commands. Full load is about 113 KB/s, well inside USB full-speed.
 - **Ethernet:** DHCP with a static-IP fallback, Art-Net 4 (ArtPoll, ArtDmx, ArtAddress) and sACN with multicast subscription per universe. A small built-in web page shows status and settings.
-- **Signal loss:** if the host goes silent, each port either holds the last frame or fades to blackout. This is a setting, and the default is to hold.
+- **Signal loss:** if the host goes silent, each port holds the last frame, fades to blackout, or stops sending DMX. This is a setting, and the default is to hold.
 - **Updates:** a new image is written to a spare flash slot and only activated once its checksum passes, so a failed update can't leave the board unusable.
 
 ### First flash and recovery

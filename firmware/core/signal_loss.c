@@ -7,9 +7,18 @@ static uint32_t elapsed(uint32_t now_ms, uint32_t since_ms) {
     return d > UINT32_MAX / 2 ? 0 : d;
 }
 
+static void stop(struct signal_loss *s) {
+    s->state = SIGNAL_STOPPED;
+    s->level = 0;
+}
+
 static void lose(struct signal_loss *s, uint32_t at_ms) {
     s->fade_start_ms = at_ms;
-    s->state = s->config.mode == SIGNAL_LOSS_FADE ? SIGNAL_FADING : SIGNAL_HOLDING;
+    switch (s->config.mode) {
+    case SIGNAL_LOSS_FADE: s->state = SIGNAL_FADING; break;
+    case SIGNAL_LOSS_STOP: stop(s); break;
+    default:               s->state = SIGNAL_HOLDING; break;
+    }
 }
 
 void signal_loss_init(struct signal_loss *s, struct signal_loss_config config) {
@@ -19,7 +28,11 @@ void signal_loss_init(struct signal_loss *s, struct signal_loss_config config) {
 void signal_loss_set_config(struct signal_loss *s, struct signal_loss_config config,
                             uint32_t now_ms) {
     s->config = config;
-    if (s->state == SIGNAL_HOLDING && config.mode == SIGNAL_LOSS_FADE) {
+    bool lost = s->state == SIGNAL_HOLDING || s->state == SIGNAL_FADING ||
+                s->state == SIGNAL_BLACKOUT;
+    if (lost && config.mode == SIGNAL_LOSS_STOP) {
+        stop(s);
+    } else if (s->state == SIGNAL_HOLDING && config.mode == SIGNAL_LOSS_FADE) {
         // A fade that was frozen part-way carries on by its old clock, so the
         // lights never jump up.
         if (s->level == 255) s->fade_start_ms = now_ms;
@@ -55,6 +68,10 @@ uint8_t signal_loss_update(struct signal_loss *s, uint32_t now_ms) {
         }
     }
     return s->level;
+}
+
+bool signal_loss_sending(const struct signal_loss *s) {
+    return s->state != SIGNAL_STOPPED;
 }
 
 void signal_loss_apply(const struct signal_loss *s, const struct dmx_universe *in,

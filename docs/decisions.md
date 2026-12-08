@@ -385,7 +385,7 @@ Notes:
 sACN was checked against ANSI E1.31-2025 on 2026-12-08. The packet layout, field checks, late-packet rule and multicast addresses all match. Three things came out of it:
 
 - A silent sACN source counts as lost after 2.5 s (`SACN_LOSS_TIMEOUT_MS`), not the 10 s used for Art-Net.
-- **Open:** section 10.2.2 requires a setting that stops DMX output altogether when all sources are lost. The spec has only hold and fade, which the standard allows as extras. Without it, the product does not fully comply with E1.31.
+- Section 10.2.2 requires a setting that stops DMX output when all sources are lost. The spec had only hold and fade, so "stop" was added as a third choice (decided 2026-12-08, and `spec.md` updated). The default is still hold. A stopped port starts again only when data returns.
 - When several sources send the same universe, the highest priority wins. How ties are handled must be stated in the user documentation (section 6.2.3). Not written yet.
 
 Differences from the spec:

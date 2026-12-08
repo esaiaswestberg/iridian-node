@@ -386,7 +386,7 @@ sACN was checked against ANSI E1.31-2025 on 2026-12-08. The packet layout, field
 
 - A silent sACN source counts as lost after 2.5 s (`SACN_LOSS_TIMEOUT_MS`), not the 10 s used for Art-Net.
 - Section 10.2.2 requires a setting that stops DMX output when all sources are lost. The spec had only hold and fade, so "stop" was added as a third choice (decided 2026-12-08, and `spec.md` updated). The default is still hold. A stopped port starts again only when data returns.
-- When several sources send the same universe, the highest priority wins. How ties are handled must be stated in the user documentation (section 6.2.3). Not written yet.
+- When several sources send the same universe, the highest priority wins. How ties are handled must be stated in the user documentation (section 6.2.3). The rule is below, under "Firmware Ethernet logic"; the user documentation is not written yet.
 
 Differences from the spec:
 
@@ -419,3 +419,14 @@ Choices the spec leaves open:
 | Too little power | Ports go off at once, in mid-frame | An overloaded supply would take the whole board down |
 | Break and mark-after-break | 180 and 16 µs | A little above E1.20's minimums (176 and 12 µs), to allow for clock error and slow edges |
 | Port stopped by signal loss | Driver off, line left to the bias resistors | Looks to fixtures like an unplugged cable |
+
+## Firmware Ethernet logic (2026-12-08)
+
+| Topic | Choice | Reason |
+| --- | --- | --- |
+| Several senders on one universe | The highest sACN priority wins; Art-Net counts as 100. On a tie sACN beats Art-Net, then the lowest sender ID (sACN) or IP address (Art-Net) wins | v1 has no merging. E1.31 strongly advises against "first come" rules, because the result then depends on what was switched on first |
+| Universe number | One per port, for both protocols | Both default to 1–5, and Art-Net 4 uses one number for both |
+| Protocol | Each port listens to both; Art-Net's own commands can limit it to one | Works without any set-up |
+| Address without DHCP | Art-Net's 2.x.y.z, made from the MAC address, mask 255.0.0.0 | What the Art-Net standard asks for |
+| Settings changed over Art-Net | Lost at power-off for now | Saving settings is not written yet |
+| OEM code and ESTA ID | 0x00FF ("unknown") and 0x7FF0 (prototype) | Placeholders until we have our own |

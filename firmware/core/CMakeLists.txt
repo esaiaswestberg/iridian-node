@@ -4,6 +4,7 @@ add_library(iridian_core STATIC
     ${CMAKE_CURRENT_LIST_DIR}/artnet.c
     ${CMAKE_CURRENT_LIST_DIR}/dmx.c
     ${CMAKE_CURRENT_LIST_DIR}/dmx_output.c
+    ${CMAKE_CURRENT_LIST_DIR}/node.c
     ${CMAKE_CURRENT_LIST_DIR}/power_budget.c
     ${CMAKE_CURRENT_LIST_DIR}/rdm.c
     ${CMAKE_CURRENT_LIST_DIR}/rdm_discovery.c

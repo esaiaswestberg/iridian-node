@@ -12,7 +12,7 @@ endif()
 add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/../core core)
 enable_testing()
 
-foreach(name dmx rdm rdm_discovery artnet sacn signal_loss dmx_output dmx_pio power_budget)
+foreach(name dmx rdm rdm_discovery artnet sacn signal_loss dmx_output dmx_pio power_budget node)
     add_executable(test_${name} test_${name}.c)
     target_compile_options(test_${name} PRIVATE -Wall -Wextra)
     target_link_libraries(test_${name} iridian_core)

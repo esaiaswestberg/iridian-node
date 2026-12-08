@@ -105,6 +105,7 @@ use it.
 | `dmx` | One universe of data per port; DMX timing and refresh rate |
 | `dmx_output` | Runs one port's output: power, frames, signal loss |
 | `power_budget` | How many ports the power source can feed |
+| `node` | Art-Net and sACN: which port a packet is for, which sender to follow, answers to controllers. Not connected to the Ethernet chip yet |
 | `rdm` | RDM packets: encode, decode, checksum, UIDs, discovery messages |
 | `rdm_discovery` | Finds every RDM device on a port by binary search |
 | `artnet` | ArtPoll, ArtPollReply, ArtDmx and ArtAddress: read and write |

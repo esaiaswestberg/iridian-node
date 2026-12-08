@@ -391,7 +391,7 @@ Differences from the spec:
 | DMX break | At least 92 µs | 176 µs | E1.20 table 3-1 requires 176–352 µs for every packet an RDM controller sends, ordinary DMX included. It still meets the spec's minimum |
 | Time between packets | Not given | 176 µs | E1.20 table 3-2. With the longer break, a full frame refreshes at 43.6 Hz, still "about 44 Hz" |
 
-To decide: the spec's default Art-Net universes are 0–4, but Art-Net now calls universe 0 deprecated (valid range 1–32 767) to match sACN. Moving the default to 1–5 would follow that and give both protocols the same numbers. Nothing in the code depends on it yet.
+Default Art-Net universes are 1–5, not 0–4 (decided 2026-12-08, and `spec.md` updated). Art-Net now calls universe 0 deprecated (valid range 1–32 767) to match sACN, and both protocols now use the same numbers. The firmware has no defaults in code yet.
 
 Choices the spec leaves open:
 

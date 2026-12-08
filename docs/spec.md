@@ -127,7 +127,7 @@ With RDM the controller end of the line is terminated too, so the load is close 
 - **Ethernet power:** Ethernet mode runs from PoE or from USB-C. With both connected, the board runs from PoE.
 - **Layout:** about 125 × 90 mm. Five [Neutrik NC5FAH](https://neutrik.com/product/nc5fah) XLRs sit at 23 mm centres on the front edge; USB-C and RJ45 go on the back. The status LEDs are in a row behind the port circuits (about 43 mm from the front edge), and the OLED is a plug-in module on its socket or on a Qwiic cable. An enclosure would need light pipes or a window for the LEDs and would carry the OLED in its front panel. The NC5FAH is used because JLCPCB does not list its successor, the NC5FAH1; check that the two share a footprint before a later switch. The PoE module takes 56 × 19 mm of board, so the 125 × 90 mm outline is to be confirmed in layout.
 - **OLED:** 0.96 inch SSD1306 module at I²C address 0x3C, on the Qwiic connector (keyed, 3.3 V) or the 4-pin socket. For the socket, check the module's pin order (GND, VCC, SCL, SDA) first; some swap GND and VCC. Fit one display only.
-- **Default universes:** Art-Net 0–4 and sACN 1–5, changeable from our software and the web page.
+- **Default universes:** 1–5 for both Art-Net and sACN, changeable from our software and the web page.
 - **Merging:** single source per port in v1. HTP/LTP merging of two sources can come later as a firmware update.
 - **USB IDs:** a free product ID from [Raspberry Pi](https://github.com/raspberrypi/usb-pid) under vendor ID 0x2E8A.
 - **Other identifiers:** an [Art-Net OEM code](https://art-net.org.uk/) from Artistic Licence, an ESTA manufacturer ID for RDM (process still to check), and a pre-assigned MAC address from a 24AA02E48 EEPROM.

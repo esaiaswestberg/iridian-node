@@ -1,8 +1,8 @@
 // Iridian Node firmware.
 //
 // Core 1 sends DMX and nothing else. Core 0 does the rest: Ethernet (Art-Net and
-// sACN), deciding how many ports the power source can feed, and a console on
-// the USB-C port. The console is a stand-in until the USB link is written.
+// sACN), the USB-C port (the link to our own software, and a console for
+// testing), and deciding how many ports the power source can feed.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -16,10 +16,12 @@
 #include "net_hw.h"
 #include "pins.h"
 #include "supply.h"
+#include "usb.h"
 
 static struct dmx_output ports[NUM_PORTS];
 static struct power_budget budget;
 static struct node node;
+static struct usb_link usb_link;
 static uint8_t levels[NUM_PORTS][DMX_SLOTS];   // as set on the console
 
 static uint32_t now_ms(void) { return to_ms_since_boot(get_absolute_time()); }
@@ -67,6 +69,28 @@ static void power_task(void) {
                                 ethernet_mode(), now_ms());
     for (int p = 0; p < NUM_PORTS; p++) dmx_output_enable(&ports[p], p < n);
 }
+
+// Restarts in USB boot mode, with the ports off.
+static void boot(void) {
+    for (int p = 0; p < NUM_PORTS; p++) dmx_output_enable(&ports[p], false);
+    sleep_ms(100);
+    reset_usb_boot(0, 0);
+}
+
+static void link_status(struct usb_link_status *s) {
+    s->ethernet_mode = ethernet_mode();
+    s->poe = supply_is_poe();
+    s->offer = budget.offer;
+    s->ports_allowed = budget.ports;
+    for (int p = 0; p < NUM_PORTS; p++) s->port[p] = dmx_output_status(&ports[p]);
+}
+
+static const struct usb_link_io link_io = {
+    .send = usb_send,
+    .status = link_status,
+    .ethernet_mode = ethernet_mode,
+    .boot = boot,
+};
 
 static void help(void) {
     puts("Commands (P = port 1-5 or all, C = channel 1-512, L = level 0-255):\n"
@@ -145,11 +169,7 @@ static void run(char *line) {
     char *a = strtok(NULL, " "), *b = strtok(NULL, " ");
     if (!cmd) return;
     if (!strcmp(cmd, "status")) { status(); return; }
-    if (!strcmp(cmd, "boot")) {
-        for (int p = 0; p < NUM_PORTS; p++) dmx_output_enable(&ports[p], false);
-        sleep_ms(100);
-        reset_usb_boot(0, 0);
-    }
+    if (!strcmp(cmd, "boot")) boot();
     bool all = port && !strcmp(port, "all");
     int one = number(port, 1, NUM_PORTS) - 1;
     bool ok = all || one >= 0;
@@ -190,10 +210,13 @@ int main(void) {
     net_init(&net_hw, &node);
     power_budget_init(&budget, now_ms());
     multicore_launch_core1(core1_main);
+    usb_link_init(&usb_link, &link_io, &node);
+    usb_init(&usb_link);
     stdio_init_all();
 
     absolute_time_t next = get_absolute_time();
     for (;;) {
+        usb_poll(now_ms());
         console_task();
         net_poll(ethernet_mode(), now_ms());
         if (time_reached(next)) {

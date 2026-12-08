@@ -437,3 +437,16 @@ Choices the spec leaves open:
 - SPI runs at 25 MHz (the chip is rated for 33 MHz).
 - The fixed address comes after 15 s without DHCP. DHCP keeps trying behind it, so a router that starts late still wins.
 - The mode switch takes effect while running. In USB mode the chip is held in reset.
+
+## Firmware USB link (2026-12-08)
+
+`docs/usb-protocol.md` describes the messages between the node and our software.
+
+| Topic | Choice | Reason |
+| --- | --- | --- |
+| Kind of USB device | Our own (vendor) interface, next to a serial port for the console | Needs no driver on macOS and Linux, and our software already works with USB devices this way |
+| USB IDs | Raspberry Pi's 2e8a:0009, with our own product name | Placeholder until we have our own. Must change before selling |
+| Silent computer | Counts as lost after 2.5 s | The software must repeat the levels every second, so this allows for one or two missed |
+| USB mode | Levels are taken only with the mode switch at USB. Status and settings work in both | The switch decides who controls the lights |
+| Windows | Not supported yet | Needs one more descriptor; our software starts on macOS |
+| Mode switch | Followed while running. The spec says it is read at power-up | No restart needed to change mode |

@@ -34,7 +34,11 @@ void node_fallback_ip(const uint8_t mac[6], uint8_t ip[4]) {
 // --- Which sender to listen to ---
 
 static uint32_t timeout_ms(const struct node_port *p, enum node_source_kind kind) {
-    return kind == NODE_SOURCE_SACN ? SACN_LOSS_TIMEOUT_MS : p->loss.timeout_ms;
+    switch (kind) {
+    case NODE_SOURCE_SACN: return SACN_LOSS_TIMEOUT_MS;
+    case NODE_SOURCE_USB:  return NODE_USB_TIMEOUT_MS;
+    default:               return p->loss.timeout_ms;
+    }
 }
 
 static void send_loss(struct node *n, int port) {
@@ -48,6 +52,21 @@ void node_set_loss(struct node *n, int port, enum signal_loss_mode mode, uint32_
     n->port[port].loss.mode = mode;
     n->port[port].loss.fade_ms = fade_ms;
     send_loss(n, port);
+}
+
+void node_set_universe(struct node *n, int port, uint16_t universe) {
+    struct node_port *p = &n->port[port];
+    if (p->universe == universe) return;
+    p->universe = universe;
+    if (p->source.kind != NODE_SOURCE_USB) p->source.kind = NODE_SOURCE_NONE;
+    n->io->universe(port, universe);
+}
+
+void node_set_accept(struct node *n, int port, enum node_accept accept) {
+    struct node_port *p = &n->port[port];
+    if (p->accept == accept) return;
+    p->accept = accept;
+    if (p->source.kind != NODE_SOURCE_USB) p->source.kind = NODE_SOURCE_NONE;
 }
 
 static bool listening(const struct node_port *p, uint32_t now_ms) {
@@ -78,6 +97,21 @@ static void take(struct node *n, int port, const struct node_source *s,
     p->source = *s;
     if (new_kind) send_loss(n, port);
     n->io->levels(port, slots, len, s->last_ms);
+}
+
+// --- USB ---
+
+void node_usb_levels(struct node *n, int port, const uint8_t *slots, size_t len,
+                     uint32_t now_ms) {
+    struct node_source s = {.kind = NODE_SOURCE_USB, .priority = NODE_USB_PRIORITY,
+                            .last_ms = now_ms};
+    take(n, port, &s, slots, len);
+}
+
+void node_usb_end(struct node *n, int port) {
+    if (n->port[port].source.kind != NODE_SOURCE_USB) return;
+    n->port[port].source.kind = NODE_SOURCE_NONE;
+    n->io->terminated(port);
 }
 
 // --- sACN ---
@@ -186,12 +220,7 @@ static void artnet_address(struct node *n, const uint8_t from[4],
     if (a->port_name[0]) memcpy(p->name, a->port_name, sizeof p->name);
     if (a->long_name[0]) memcpy(n->long_name, a->long_name, sizeof n->long_name);
 
-    uint16_t universe = artnet_address_apply(a, p->universe, default_universe(port));
-    if (universe != p->universe) {
-        p->universe = universe;
-        p->source.kind = NODE_SOURCE_NONE;
-        n->io->universe(port, universe);
-    }
+    node_set_universe(n, port, artnet_address_apply(a, p->universe, default_universe(port)));
 
     static const uint8_t dark[DMX_SLOTS];
     switch (a->command) {
@@ -203,8 +232,8 @@ static void artnet_address(struct node *n, const uint8_t from[4],
         break;
     case ARTNET_AC_ARTNET_SEL0:
     case ARTNET_AC_ACN_SEL0:
-        p->accept = a->command == ARTNET_AC_ACN_SEL0 ? NODE_ACCEPT_SACN : NODE_ACCEPT_ARTNET;
-        p->source.kind = NODE_SOURCE_NONE;
+        node_set_accept(n, port, a->command == ARTNET_AC_ACN_SEL0 ? NODE_ACCEPT_SACN
+                                                                  : NODE_ACCEPT_ARTNET);
         break;
     case ARTNET_AC_CLEAR_OP0:
         n->io->levels(port, dark, sizeof dark, now_ms);

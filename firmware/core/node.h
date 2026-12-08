@@ -1,6 +1,6 @@
-// The lighting side of the Ethernet link: takes Art-Net and sACN packets, works
-// out which port they are for and which sender to listen to, and answers
-// Art-Net's questions. Plain logic; the caller does the networking.
+// Where light levels come from: takes Art-Net and sACN packets and levels from
+// USB, works out which port they are for and which sender to listen to, and
+// answers Art-Net's questions. Plain logic; the caller does the networking.
 #ifndef NODE_H
 #define NODE_H
 
@@ -22,8 +22,14 @@ enum node_accept { NODE_ACCEPT_BOTH, NODE_ACCEPT_ARTNET, NODE_ACCEPT_SACN };
 
 // Art-Net has no priorities, so it gets sACN's default.
 #define NODE_ARTNET_PRIORITY 100
+// USB levels come only in USB mode, so they win over what is left of Ethernet.
+#define NODE_USB_PRIORITY    255
 
-enum node_source_kind { NODE_SOURCE_NONE, NODE_SOURCE_ARTNET, NODE_SOURCE_SACN };
+// A USB source silent for this long is lost.
+#define NODE_USB_TIMEOUT_MS  2500u
+
+enum node_source_kind { NODE_SOURCE_NONE, NODE_SOURCE_ARTNET, NODE_SOURCE_SACN,
+                        NODE_SOURCE_USB };
 
 // The sender a port listens to. One at a time: the highest priority wins. On a
 // tie sACN beats Art-Net, and then the lowest ID wins. This does not depend on
@@ -78,8 +84,20 @@ void node_init(struct node *n, const struct node_io *io, const uint8_t mac[6]);
 // Until there is an address (not 0.0.0.0), polls go unanswered.
 void node_set_address(struct node *n, const uint8_t ip[4], bool dhcp);
 
+// Levels from our own software over USB, and its end.
+void node_usb_levels(struct node *n, int port, const uint8_t *slots, size_t len,
+                     uint32_t now_ms);
+void node_usb_end(struct node *n, int port);
+
+// --- Settings ---
+
+void node_set_universe(struct node *n, int port, uint16_t universe);
+void node_set_accept(struct node *n, int port, enum node_accept accept);
+
 // What a port does on signal loss.
 void node_set_loss(struct node *n, int port, enum signal_loss_mode mode, uint32_t fade_ms);
+
+// --- Ethernet ---
 
 // A UDP packet came in on the Art-Net or sACN port. buf needs no checks first.
 void node_artnet(struct node *n, const uint8_t from[4], const uint8_t *buf, size_t len,

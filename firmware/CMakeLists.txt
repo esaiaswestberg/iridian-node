@@ -49,9 +49,10 @@ add_executable(iridian_node
     app/net.c
     app/net_hw.c
     app/supply.c
+    app/usb.c
 )
 pico_generate_pio_header(iridian_node ${CMAKE_CURRENT_LIST_DIR}/app/dmx_out.pio)
-target_include_directories(iridian_node PRIVATE app src)   # lwipopts.h, pins.h
+target_include_directories(iridian_node PRIVATE app src)   # lwipopts.h, tusb_config.h, pins.h
 target_compile_options(iridian_node PRIVATE -Wall -Wextra)
 target_link_libraries(iridian_node
     iridian_core
@@ -62,6 +63,7 @@ target_link_libraries(iridian_node
     pico_multicore
     pico_rand
     pico_unique_id
+    tinyusb_device   # with our own descriptors, in app/usb.c
     hardware_adc
     hardware_dma
     hardware_i2c
@@ -69,5 +71,7 @@ target_link_libraries(iridian_node
     hardware_spi
 )
 pico_enable_stdio_usb(iridian_node 1)
+# A terminal that stops reading must not hold up the rest for long (default 0.5 s).
+target_compile_definitions(iridian_node PRIVATE PICO_STDIO_USB_STDOUT_TIMEOUT_US=10000)
 pico_enable_stdio_uart(iridian_node 0)
 pico_add_extra_outputs(iridian_node)

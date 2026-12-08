@@ -3,7 +3,7 @@
 | Folder | What it is |
 | --- | --- |
 | `src/`, `boards/` | Bring-up firmware: tests the hardware of the first boards |
-| `app/` | Product firmware, not finished: Art-Net and sACN over Ethernet to live DMX |
+| `app/` | Product firmware, not finished: Ethernet (Art-Net and sACN) or USB to live DMX |
 | `core/` | The part of the product firmware that needs no board |
 | `tests/` | Tests of `core/` that run on the computer |
 
@@ -79,10 +79,15 @@ The address comes from DHCP. After 15 s without one the node uses a fixed
 address, 2.x.y.z, and keeps asking; `status` shows it. Universes and names can be
 changed from Art-Net software, but go back to the defaults at power-off.
 
+### USB
+
+With the mode switch at `USB`, the ports follow our own software on the computer.
+[docs/usb-protocol.md](../docs/usb-protocol.md) describes the messages. No software
+sends them yet.
+
 ### Console
 
-There is no link for our own software over USB yet. Instead the USB-C port has a
-console, in both modes. `P` is a port (1-5) or `all`.
+For testing, the USB-C port also has a serial console, in both modes. `P` is a port (1-5) or `all`.
 
 | Command | What it does |
 | --- | --- |
@@ -103,6 +108,8 @@ goes into signal loss. The default, hold, keeps the levels.
   fed by DMA. The processor only starts each frame.
 - Ethernet uses the W5500 as a plain network card, with the lwIP library doing
   the networking. `net.c` joins the two and the protocol core.
+- `usb.c` makes the USB-C port two devices in one: a serial port for the console
+  and the link to our software.
 - Ports come on one at a time. From a source that offers only 0.5 A, only the
   first three come on (two in Ethernet mode).
 
@@ -118,6 +125,7 @@ use it.
 | `dmx_output` | Runs one port's output: power, frames, signal loss |
 | `power_budget` | How many ports the power source can feed |
 | `node` | Art-Net and sACN: which port a packet is for, which sender to follow, answers to controllers. |
+| `usb_link` | The link to our own software over USB |
 | `rdm` | RDM packets: encode, decode, checksum, UIDs, discovery messages |
 | `rdm_discovery` | Finds every RDM device on a port by binary search |
 | `artnet` | ArtPoll, ArtPollReply, ArtDmx and ArtAddress: read and write |

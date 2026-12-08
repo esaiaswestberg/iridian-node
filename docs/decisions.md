@@ -450,3 +450,28 @@ Choices the spec leaves open:
 | USB mode | Levels are taken only with the mode switch at USB. Status and settings work in both | The switch decides who controls the lights |
 | Windows | Not supported yet | Needs one more descriptor; our software starts on macOS |
 | Mode switch | Followed while running. The spec says it is read at power-up | No restart needed to change mode |
+
+## Enclosure, first version (2026-12-08)
+
+The spec says v1 is a bare board. An enclosure is now being designed as an addition; nothing on the board changes.
+
+- **Source:** `enclosure/case.py` (build123d, run with `.venv-case/bin/python enclosure/case.py`). It writes STEP and STL files to `enclosure/out/`. Pictures are in `enclosure/preview/`.
+- **Two parts:** a bottom tray and a top lid, 130.6 × 95.6 mm, 38.4 mm high plus 1.5 mm feet. They meet 3.0 mm above the board's bottom face with a 1.5 mm overlapping lip.
+- **Fixing:** the board is held by four M3 × 6 screws through its mounting holes into M3 heat-set inserts in the tray's bosses. The lid has no screws (changed the same day at the user's request): four tabs on the tray, two on each side, click into slots in the lid's side walls.
+  - Each tab is 8 mm wide and 1.2 mm thick with a 0.5 mm hook, and only 6 mm of it shows above the joint (made smaller at the user's request; it was 14 mm wide and 15.5 mm tall). To keep the bend gentle, the tab is cut free of the tray wall for another 5 mm below the joint, with 0.8 mm slits beside it and a 0.4 mm gap behind it. The tray wall behind each tab is 0.8 mm thick there. The bend is about 1 %, which PLA and PETG both allow.
+  - The tabs are on the tray, not the lid, because the tray is PLA or PETG and can flex; clear resin is brittle.
+  - The tabs sit on the outside of the lid, so the lid is released by pulling the tabs outwards.
+- **Inserts:** knurled brass M3 × 4 mm long × 4.2 mm outer diameter. Holes are 4.0 mm wide and 5.0 mm deep. Four in the board bosses (pressed in from above), four more in the underside on an 80 × 32 mm pattern for mounting (pressed in from below).
+- **Openings:** RJ45, USB-C (13 × 7 mm, for the plug's moulding) and the mode switch at the back; vent slots in both sides.
+- **Front:** the front wall is closed around each XLR (changed at the user's request; it was one wide window). Each XLR nose is round, 21.7 mm across, and gets its own 22.4 mm hole with a small notch on top for the latch. Tray and lid meet on the holes' centre line, 14.15 mm above the board's bottom face, so each part carries half of every hole. The rest of the joint stays 3.0 mm up.
+  - Behind each XLR latch tab the lid's front wall has a recess, 15 mm wide and 1.6 mm deep, open at the top (added at the user's request so the latches can be pressed). The tab now has 3.0 mm to travel, up from 1.4 mm. The wall left behind the recess is 0.8 mm. The latch's real travel has not been looked up.
+  - The XLRs sit at 23 mm centres, so the wall between two holes is only 0.6 mm at its narrowest. These points are the most fragile spots on both parts.
+- **Lid details:** a light pipe over each status LED, ribs between the five ports, port numbers 1 to 5 engraved above the XLRs, and two 2.6 mm pin holes with guide tubes over the BOOTSEL and RESET buttons.
+- **Checked:** no part of the board's 3D model (229 bodies) touches the case. Smallest gaps: about 0.3 mm around the XLR noses, 0.75 mm to the RJ45.
+- **Not checked:**
+  - The XLR and USB-C models against the real parts. The RJ45 model is of a different jack of similar size.
+  - Whether 3.0 mm is enough travel for the XLR latch tabs.
+  - How firmly the snap tabs hold. That needs a print. Printed upright, a tab can split along its layers if it is bent too far.
+  - The OLED has no window or mount yet.
+  - Nothing has been printed.
+- **Material:** the tray is to be PLA or PETG (user's choice), which suits heat-set inserts. The lid is to be a clear print.

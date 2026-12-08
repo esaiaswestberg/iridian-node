@@ -3,7 +3,7 @@
 | Folder | What it is |
 | --- | --- |
 | `src/`, `boards/` | Bring-up firmware: tests the hardware of the first boards |
-| `app/` | Product firmware, not finished: so far it sends live DMX |
+| `app/` | Product firmware, not finished: Art-Net and sACN over Ethernet to live DMX |
 | `core/` | The part of the product firmware that needs no board |
 | `tests/` | Tests of `core/` that run on the computer |
 
@@ -19,7 +19,8 @@ DMX drivers disabled, LEDs off, W5500 left in reset.
 ### Build
 
 Needs CMake, Ninja, the Arm GNU toolchain (`arm-none-eabi-gcc`) and the
-Raspberry Pi Pico SDK 2.x (built and checked with 2.2.0). The first build
+Raspberry Pi Pico SDK 2.x (built and checked with 2.2.0), with its lwIP library:
+run `git submodule update --init lib/lwip` in the SDK folder. The first build
 downloads and builds `picotool`.
 
 ```bash
@@ -71,12 +72,21 @@ receive, feed it from another DMX source and run `rx`.
 `iridian_node.uf2` sends DMX on all ports at about 44 frames a second. It is
 built and loaded like the bring-up firmware. Every channel is 0 at start.
 
-There is no USB or Ethernet link yet, so levels are set on a console on the
-USB-C port. `P` is a port (1-5) or `all`.
+### Ethernet
+
+With the mode switch at `ETH`, ports 1-5 follow Art-Net and sACN universes 1-5.
+The address comes from DHCP. After 15 s without one the node uses a fixed
+address, 2.x.y.z, and keeps asking; `status` shows it. Universes and names can be
+changed from Art-Net software, but go back to the defaults at power-off.
+
+### Console
+
+There is no link for our own software over USB yet. Instead the USB-C port has a
+console, in both modes. `P` is a port (1-5) or `all`.
 
 | Command | What it does |
 | --- | --- |
-| `status` | Power source, and what each port is doing |
+| `status` | Power source, network, and what each port is doing |
 | `set P C L` | Channel C (1-512) to level L (0-255) |
 | `fill P L` | Every channel to level L |
 | `loss P hold` / `fade` / `stop` | What the port does on signal loss |
@@ -86,11 +96,13 @@ USB-C port. `P` is a port (1-5) or `all`.
 Levels set by hand count as a signal, so 10 s after the last command the port
 goes into signal loss. The default, hold, keeps the levels.
 
-How it works:
+### How it works
 
 - Core 1 only sends DMX. Core 0 does everything else.
 - `dmx_out.pio` makes the whole signal in hardware, one state machine per port,
   fed by DMA. The processor only starts each frame.
+- Ethernet uses the W5500 as a plain network card, with the lwIP library doing
+  the networking. `net.c` joins the two and the protocol core.
 - Ports come on one at a time. From a source that offers only 0.5 A, only the
   first three come on (two in Ethernet mode).
 
@@ -105,11 +117,12 @@ use it.
 | `dmx` | One universe of data per port; DMX timing and refresh rate |
 | `dmx_output` | Runs one port's output: power, frames, signal loss |
 | `power_budget` | How many ports the power source can feed |
-| `node` | Art-Net and sACN: which port a packet is for, which sender to follow, answers to controllers. Not connected to the Ethernet chip yet |
+| `node` | Art-Net and sACN: which port a packet is for, which sender to follow, answers to controllers. |
 | `rdm` | RDM packets: encode, decode, checksum, UIDs, discovery messages |
 | `rdm_discovery` | Finds every RDM device on a port by binary search |
 | `artnet` | ArtPoll, ArtPollReply, ArtDmx and ArtAddress: read and write |
 | `sacn` | sACN data packets: read |
+| `w5500` | Driver for the Ethernet chip |
 | `signal_loss` | Hold the last frame, fade to blackout or stop sending when the source goes silent |
 
 The rest of the firmware gives it bytes and the time, and it gives back data.
@@ -121,8 +134,11 @@ supplies, so DMX frames can go out in between.
 Needs CMake and a C compiler (on a Mac, the Xcode command line tools).
 
 ```bash
-cmake -S firmware/tests -B firmware/tests/build && cmake --build firmware/tests/build && ctest --test-dir firmware/tests/build --output-on-failure
+cmake -S firmware/tests -B firmware/tests/build -DPICO_SDK_PATH=/path/to/pico-sdk && cmake --build firmware/tests/build && ctest --test-dir firmware/tests/build --output-on-failure
 ```
+
+The SDK is needed only for its lwIP library. Without it, the `net` test (the whole
+Ethernet path, on a simulated chip) is left out.
 
 The tests stop on any read or write outside a buffer (compiler sanitizers). Add
 `-DSANITIZE=OFF` to the first command for a compiler without them. The test

@@ -430,3 +430,10 @@ Choices the spec leaves open:
 | Address without DHCP | Art-Net's 2.x.y.z, made from the MAC address, mask 255.0.0.0 | What the Art-Net standard asks for |
 | Settings changed over Art-Net | Lost at power-off for now | Saving settings is not written yet |
 | OEM code and ESTA ID | 0x00FF ("unknown") and 0x7FF0 (prototype) | Placeholders until we have our own |
+
+**The W5500 is used as a plain network card (MACRAW mode), with lwIP doing the networking**, instead of its built-in TCP/IP. The spec chose the chip partly for its built-in networking, but that handles only eight connections. Art-Net, DHCP, sACN on five ports and direct (unicast) sACN would use all eight, with none left for the web page. The spec's result is the same; only the method differs.
+
+- Every frame on the cable reaches the driver, which reads only the address of those that are not for us. WIZnet's material is not clear on whether the chip's own filter lets multicast through, so it is not used.
+- SPI runs at 25 MHz (the chip is rated for 33 MHz).
+- The fixed address comes after 15 s without DHCP. DHCP keeps trying behind it, so a router that starts late still wins.
+- The mode switch takes effect while running. In USB mode the chip is held in reset.

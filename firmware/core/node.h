@@ -78,6 +78,9 @@ void node_init(struct node *n, const struct node_io *io, const uint8_t mac[6]);
 // Until there is an address (not 0.0.0.0), polls go unanswered.
 void node_set_address(struct node *n, const uint8_t ip[4], bool dhcp);
 
+// What a port does on signal loss.
+void node_set_loss(struct node *n, int port, enum signal_loss_mode mode, uint32_t fade_ms);
+
 // A UDP packet came in on the Art-Net or sACN port. buf needs no checks first.
 void node_artnet(struct node *n, const uint8_t from[4], const uint8_t *buf, size_t len,
                  uint32_t now_ms);

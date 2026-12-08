@@ -1,23 +1,25 @@
 // Iridian Node firmware.
 //
-// Core 1 sends DMX and nothing else. Core 0 does the rest. For now that is
-// deciding how many ports the power source can feed, and a console on the
-// USB-C port for setting levels by hand. The console is a stand-in until the
-// USB and Ethernet links are written.
+// Core 1 sends DMX and nothing else. Core 0 does the rest: Ethernet (Art-Net and
+// sACN), deciding how many ports the power source can feed, and a console on
+// the USB-C port. The console is a stand-in until the USB link is written.
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
 #include "pico/bootrom.h"
 #include "pico/multicore.h"
+#include "pico/rand.h"
 #include "pico/stdlib.h"
 
 #include "dmx_hw.h"
+#include "net_hw.h"
 #include "pins.h"
 #include "supply.h"
 
 static struct dmx_output ports[NUM_PORTS];
 static struct power_budget budget;
+static struct node node;
 static uint8_t levels[NUM_PORTS][DMX_SLOTS];   // as set on the console
 
 static uint32_t now_ms(void) { return to_ms_since_boot(get_absolute_time()); }
@@ -27,16 +29,48 @@ static void core1_main(void) {
         for (int p = 0; p < NUM_PORTS; p++) dmx_output_poll(&ports[p], time_us_64());
 }
 
+// The mode switch: low = USB, high = Ethernet. A change must last, since switch
+// contacts bounce.
+static bool ethernet_mode(void) {
+    static bool mode, seen;
+    static uint32_t since;
+    if (gpio_get(PIN_MODE) != seen) {
+        seen = !seen;
+        since = now_ms();
+    }
+    if (now_ms() - since >= 50) mode = seen;
+    return mode;
+}
+
+static void node_levels(int p, const uint8_t *slots, size_t len, uint32_t at_ms) {
+    dmx_output_write(&ports[p], DMX_START_CODE_NULL, slots, len, at_ms);
+}
+
+static void node_terminated(int p) { dmx_output_terminated(&ports[p]); }
+
+static void node_set_port_loss(int p, struct signal_loss_config config) {
+    dmx_output_set_config(&ports[p], config);
+}
+
+static const struct node_io node_io = {
+    .send = net_send,
+    .levels = node_levels,
+    .terminated = node_terminated,
+    .set_loss = node_set_port_loss,
+    .universe = net_universe,
+    .random = get_rand_32,
+};
+
 // The first ports get the power, up to as many as the source can feed.
 static void power_task(void) {
     int n = power_budget_update(&budget, supply_is_poe(), supply_usb_offer(),
-                                gpio_get(PIN_MODE), now_ms());
+                                ethernet_mode(), now_ms());
     for (int p = 0; p < NUM_PORTS; p++) dmx_output_enable(&ports[p], p < n);
 }
 
 static void help(void) {
     puts("Commands (P = port 1-5 or all, C = channel 1-512, L = level 0-255):\n"
-         "  status            power and ports\n"
+         "  status            power, network and ports\n"
          "  set P C L         one channel\n"
          "  fill P L          every channel\n"
          "  loss P hold|fade|stop   what to do when levels stop coming\n"
@@ -50,9 +84,20 @@ static void status(void) {
                                          "lost: fading", "lost: blackout", "lost: stopped"};
     printf("Power from %s. USB offers %s. Ports allowed on: %d\n",
            supply_is_poe() ? "PoE" : "USB", offer[budget.offer], budget.ports);
+    struct net_status e = net_status();
+    const uint8_t *m = node.mac;
+    printf("Mode switch: %s. MAC address %02X:%02X:%02X:%02X:%02X:%02X\n",
+           ethernet_mode() ? "Ethernet" : "USB", m[0], m[1], m[2], m[3], m[4], m[5]);
+    if (ethernet_mode())
+        printf("Ethernet chip %s, cable %s, address %d.%d.%d.%d (%s)\n"
+               "Frames: %lu received, %lu for others, %lu sent, %lu errors\n",
+               e.chip ? "OK" : "not answering", e.link ? "connected" : "not connected",
+               e.ip[0], e.ip[1], e.ip[2], e.ip[3], e.dhcp ? "DHCP" : "fixed or none",
+               (unsigned long)e.received, (unsigned long)e.skipped,
+               (unsigned long)e.sent, (unsigned long)e.errors);
     for (int p = 0; p < NUM_PORTS; p++) {
         struct dmx_output_status s = dmx_output_status(&ports[p]);
-        printf("Port %d: %s, %s, %lu frames, %lu stuck\n", p + 1,
+        printf("Port %d: universe %u, %s, %s, %lu frames, %lu stuck\n", p + 1, node.port[p].universe,
                !s.powered ? "off" : s.sending ? "sending" : "not sending",
                signal[s.signal], (unsigned long)s.frames, (unsigned long)s.stalls);
     }
@@ -80,12 +125,12 @@ static bool command(int p, const char *cmd, const char *a, const char *b) {
         return dmx_output_write(&ports[p], DMX_START_CODE_NULL, levels[p], DMX_SLOTS, now_ms());
     }
     if (!strcmp(cmd, "loss") && a) {
-        struct signal_loss_config c = SIGNAL_LOSS_CONFIG_DEFAULT;
-        if (!strcmp(a, "hold")) c.mode = SIGNAL_LOSS_HOLD;
-        else if (!strcmp(a, "fade")) c.mode = SIGNAL_LOSS_FADE;
-        else if (!strcmp(a, "stop")) c.mode = SIGNAL_LOSS_STOP;
+        enum signal_loss_mode mode;
+        if (!strcmp(a, "hold")) mode = SIGNAL_LOSS_HOLD;
+        else if (!strcmp(a, "fade")) mode = SIGNAL_LOSS_FADE;
+        else if (!strcmp(a, "stop")) mode = SIGNAL_LOSS_STOP;
         else return false;
-        dmx_output_set_config(&ports[p], c);
+        node_set_loss(&node, p, mode, SIGNAL_LOSS_DEFAULT_FADE_MS);
         return true;
     }
     if (!strcmp(cmd, "end")) {
@@ -134,10 +179,15 @@ static void console_task(void) {
 
 int main(void) {
     dmx_hw_init();   // safe states first
+    net_hw_init();
     supply_init();
     gpio_init(PIN_MODE);   // input; 10 k pull-up on the board
     for (int p = 0; p < NUM_PORTS; p++)
         dmx_output_init(&ports[p], &dmx_hw, p, SIGNAL_LOSS_CONFIG_DEFAULT);
+    uint8_t mac[6];
+    net_hw_mac(mac);
+    node_init(&node, &node_io, mac);
+    net_init(&net_hw, &node);
     power_budget_init(&budget, now_ms());
     multicore_launch_core1(core1_main);
     stdio_init_all();
@@ -145,6 +195,7 @@ int main(void) {
     absolute_time_t next = get_absolute_time();
     for (;;) {
         console_task();
+        net_poll(ethernet_mode(), now_ms());
         if (time_reached(next)) {
             power_task();
             next = make_timeout_time_ms(10);

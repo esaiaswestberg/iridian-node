@@ -46,19 +46,27 @@ add_subdirectory(core)
 add_executable(iridian_node
     app/main.c
     app/dmx_hw.c
+    app/net.c
+    app/net_hw.c
     app/supply.c
 )
 pico_generate_pio_header(iridian_node ${CMAKE_CURRENT_LIST_DIR}/app/dmx_out.pio)
-target_include_directories(iridian_node PRIVATE src)   # pins.h
+target_include_directories(iridian_node PRIVATE app src)   # lwipopts.h, pins.h
 target_compile_options(iridian_node PRIVATE -Wall -Wextra)
 target_link_libraries(iridian_node
     iridian_core
     pico_stdlib
     pico_bootrom
+    pico_lwip
+    pico_lwip_arch
     pico_multicore
+    pico_rand
+    pico_unique_id
     hardware_adc
     hardware_dma
+    hardware_i2c
     hardware_pio
+    hardware_spi
 )
 pico_enable_stdio_usb(iridian_node 1)
 pico_enable_stdio_uart(iridian_node 0)

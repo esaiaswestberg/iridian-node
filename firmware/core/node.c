@@ -44,6 +44,12 @@ static void send_loss(struct node *n, int port) {
     n->io->set_loss(port, c);
 }
 
+void node_set_loss(struct node *n, int port, enum signal_loss_mode mode, uint32_t fade_ms) {
+    n->port[port].loss.mode = mode;
+    n->port[port].loss.fade_ms = fade_ms;
+    send_loss(n, port);
+}
+
 static bool listening(const struct node_port *p, uint32_t now_ms) {
     return p->source.kind != NODE_SOURCE_NONE &&
            now_ms - p->source.last_ms < timeout_ms(p, p->source.kind);
@@ -190,13 +196,10 @@ static void artnet_address(struct node *n, const uint8_t from[4],
     static const uint8_t dark[DMX_SLOTS];
     switch (a->command) {
     case ARTNET_AC_FAIL_HOLD:
-        p->loss.mode = SIGNAL_LOSS_HOLD;
-        send_loss(n, port);
+        node_set_loss(n, port, SIGNAL_LOSS_HOLD, p->loss.fade_ms);
         break;
     case ARTNET_AC_FAIL_ZERO:
-        p->loss.mode = SIGNAL_LOSS_FADE;
-        p->loss.fade_ms = 0;
-        send_loss(n, port);
+        node_set_loss(n, port, SIGNAL_LOSS_FADE, 0);
         break;
     case ARTNET_AC_ARTNET_SEL0:
     case ARTNET_AC_ACN_SEL0:

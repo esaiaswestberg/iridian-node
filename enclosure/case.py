@@ -13,14 +13,14 @@ from build123d import *
 # ---------------------------------------------------------------- parameters
 BOARD_X, BOARD_Y, BOARD_T = 125.0, 90.0, 1.6
 CLEAR = 0.4            # gap between board edge and wall
-WALL = 2.4
+WALL = 3.5
 FLOOR = 2.5
 ROOF = 2.4
 STANDOFF = 4.0         # board bottom above the inside floor (pins reach 2.4)
 Z_SPLIT = 3.0          # where tray and lid meet
 LIP = 1.5              # height of the overlapping lip
-LIP_T = 1.2            # lip thickness (outer half of the wall, on the tray)
-LIP_GAP = 0.15
+LIP_T = 1.6            # lip thickness (outer half of the wall, on the tray)
+LIP_GAP = 0.4
 Z_ROOF = 29.5          # inside of the roof (XLR body top is at 26.9)
 
 MOUNT = [(-58.5, 21.5), (58.5, 21.5), (-58.5, -34.0), (58.5, -34.0)]  # board M3 holes
@@ -40,7 +40,7 @@ TAB_ROOT = -2.0        # the tab is cut free of the tray wall down to here, so i
                        # is long enough to bend gently although little of it shows
 TAB_RELIEF = 0.4       # gap behind the tab inside the tray wall
 TAB_SLIT = 0.8         # gap either side of a tab
-HOOK = 0.5             # how far the hook reaches into the lid's slot
+HOOK = 0.9             # how far the hook reaches into the lid's slot
 HOOK_Z0, HOOK_Z1 = 6.5, 8.0
 HOOK_W = 6.0
 
@@ -51,11 +51,18 @@ FOOT_D, FOOT_H = 10.0, 1.5
 
 XLR_X = [-46 + 23 * i for i in range(5)]
 XLR_Z = 14.15          # centre of the round XLR nose above the board's bottom face
-XLR_R = 10.85 + 0.35   # nose radius plus clearance
+XLR_R = 10.85 + 0.5   # nose radius plus clearance
+WEB_CUT = 3.6          # half height of the web removed between XLR holes
 LATCH_W = 15.0         # recess width (the latch tab is 10 wide)
-LATCH_DEPTH = 1.6      # recess depth into the 2.4 mm front wall
+LATCH_DEPTH = 2.4      # recess depth into the front wall (leaves 1.1 mm)
 LATCH_Z0 = 23.5        # bottom of the recess (the tab spans 24.2 to 31.4)
-FRONT_GAP = 0.1        # gap between tray and lid where they meet at the front
+FRONT_GAP = 0.2        # gap between tray and lid where they meet at the front
+
+# The IN logo, as drawn on the board's silkscreen (mm, centred, 7.7 x 11.2).
+LOGO = [[(-3.85, 3.5), (-2.683, 3.5), (-2.683, -3.5), (-3.85, -3.5)], [(-1.517, -3.5), (-1.517, 5.606), (2.683, -1.394), (2.683, 3.5), (3.85, 3.5), (3.85, -5.606), (-0.35, 1.394), (-0.35, -3.5)]]
+LOGO_SCALE = 2.0       # 15.4 x 22.4 mm on the lid, strokes 2.4 mm
+LOGO_POS = (0.0, -24.0)  # centre, on the flat rear part of the top
+LOGO_DEPTH = 0.8
 
 # ---------------------------------------------------------------- derived
 IN_X = BOARD_X + 2 * CLEAR
@@ -97,6 +104,10 @@ def openings():
         cuts.append(Pos(x, OUT_Y / 2 - LATCH_DEPTH, LATCH_Z0) * Rot(-90, 0, 0) * extrude(
             RectangleRounded(LATCH_W, 2 * (Z_TOP + 2 - LATCH_Z0), 2.5), 10)
             & box(x - LATCH_W, x + LATCH_W, 40, 60, LATCH_Z0, Z_TOP + 2))
+    # the webs between neighbouring holes would be under 1.5 mm thick near the
+    # centre line (too thin to print), so that part is removed: the five holes
+    # join into one opening
+    cuts.append(box(XLR_X[0], XLR_X[-1], 40, 60, XLR_Z - WEB_CUT, XLR_Z + WEB_CUT))
     # back: RJ45 (flush with the board edge)
     cuts.append(box(-50.0, -33.0, -60, -44, 1.4, 15.8))
     # back: USB-C, sized for the plug's moulding (13 x 7)
@@ -180,8 +191,8 @@ def lid():
 
     add = []
     for x in (-34.5, -11.5, 11.5, 34.5):     # ribs between the five ports
-        add.append(box(x - 0.6, x + 0.6, -3, IN_Y / 2, 27.5, Z_ROOF))
-    add.append(box(-IN_X / 2, IN_X / 2, -3.6, -2.4, 27.0, Z_ROOF))
+        add.append(box(x - 0.75, x + 0.75, -3, IN_Y / 2, 27.5, Z_ROOF))
+    add.append(box(-IN_X / 2, IN_X / 2, -3.75, -2.25, 27.0, Z_ROOF))
     for a in add:
         p += a
 
@@ -191,8 +202,13 @@ def lid():
         p -= box(-OUT_X / 2 - 1, OUT_X / 2 + 1, y - 0.9, y + 0.9, 10, 24)
     # port numbers engraved in the top, above each XLR
     for i, x in enumerate(XLR_X):
-        txt = extrude(Text(str(i + 1), 7, font_style=FontStyle.BOLD), 0.6)
-        p -= Pos(x, 36, Z_TOP - 0.6) * Rot(0, 0, 180) * txt   # readable from the front
+        txt = extrude(Text(str(i + 1), 7, font_style=FontStyle.BOLD), 0.8)
+        p -= Pos(x, 36, Z_TOP - 0.8) * Rot(0, 0, 180) * txt   # readable from the front
+    # the logo, inset in the top; it reads from the front like the port numbers
+    for pts in LOGO:
+        shape = extrude(Polygon(*[(x * LOGO_SCALE, y * LOGO_SCALE) for x, y in pts], align=None),
+                        LOGO_DEPTH + 1)
+        p -= Pos(LOGO_POS[0], LOGO_POS[1], Z_TOP - LOGO_DEPTH) * Rot(0, 0, 180) * shape
     p -= box(-OUT_X, OUT_X, IN_Y / 2, OUT_Y, Z_SPLIT - 1, XLR_Z + FRONT_GAP)
     for c in tabs()[2]:
         p -= c

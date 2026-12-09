@@ -30,7 +30,7 @@ def principled(name, **kw):
 
 frost = principled("frosted resin", **{"Base Color": (0.93, 0.96, 0.98, 1), "Roughness": 0.2,
                                       "IOR": 1.5, "Transmission Weight": 1.0})
-grey = principled("grey PETG", **{"Base Color": (0.07, 0.075, 0.085, 1), "Roughness": 0.45})
+grey = principled("black nylon", **{"Base Color": (0.022, 0.022, 0.025, 1), "Roughness": 0.75})
 floor_m = principled("floor", **{"Base Color": (0.55, 0.56, 0.58, 1), "Roughness": 0.6})
 
 
@@ -95,8 +95,36 @@ scene.view_settings.view_transform = "AgX"
 
 VIEWS = {"front": (0.20, 0.34, 0.24), "back": (-0.20, -0.34, 0.24), "top": (0.0, 0.10, 0.50)}
 target = Vector((0, 0, 0.012))
-for name, pos in VIEWS.items():
+
+
+def shot(name, pos):
     cam.location = pos
     cam.rotation_euler = (target - Vector(pos)).to_track_quat("-Z", "Y").to_euler()
     scene.render.filepath = str(outdir / f"render-{name}.png")
     bpy.ops.render.render(write_still=True)
+
+
+def show(*objs):
+    for o in [lid, tray] + board:
+        o.hide_render = o not in objs
+
+
+def rest_on_floor(o, flipped):
+    """Stand a part on the floor, the right way up or upside down."""
+    o.rotation_euler = (math.pi, 0, 0) if flipped else (0, 0, 0)
+    o.location = (0, 0, 0)
+    bpy.context.view_layer.update()
+    low = min((o.matrix_world @ Vector(c)).z for c in o.bound_box)
+    o.location = (0, 0, zmin - low)
+
+
+for name, pos in VIEWS.items():            # the assembled case
+    shot(name, pos)
+
+# each part on its own, the right way up and upside down
+for part, label in ((lid, "top-part"), (tray, "bottom-part")):
+    show(part)
+    rest_on_floor(part, False)
+    shot(label, (0.20, 0.34, 0.30))
+    rest_on_floor(part, True)
+    shot(label + "-flipped", (0.20, -0.34, 0.30))

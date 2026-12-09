@@ -477,3 +477,21 @@ The spec says v1 is a bare board. An enclosure is now being designed as an addit
   - The OLED has no window or mount yet.
   - Nothing has been printed.
 - **Material:** the tray is to be PLA or PETG (user's choice), which suits heat-set inserts. The lid is to be a clear print.
+
+### Enclosure adjusted for JLC3DP (2026-12-09)
+
+The case is to be ordered from JLC3DP. Their design guideline (updated 2026-11-04) asks for more than the first version had, so the case was changed. Where this section and the one above disagree, this one is current.
+
+- **Materials (user's decision):** bottom in MJF nylon PA12 (PA12-HP), dyed black; top in 8001 resin, translucent. PA12 replaces PLA/PETG because it springs back without cracking (20 % elongation at break), which suits the snap tabs, and holds its shape to 175 °C. JLC3DP's filament list has no PETG. 8001 resin softens at 53 °C, so the lid is the heat-sensitive part; the temperature inside the closed case has not been measured.
+- **Limits used:** walls at least 1.5 mm in resin and 2.0 mm in nylon for a part this size (snaps over 1.5 mm), fit gap 0.2 to 0.4 mm, engraving at least 0.8 mm deep, size tolerance about ±0.4 to ±0.5 mm on 130 mm.
+- **Walls:** 3.5 mm, up from 2.4 mm. The case is now 132.8 × 97.8 mm; the height is unchanged (38.4 mm plus feet).
+- **Lid fit:** the tray's lip is 1.6 mm thick, the lid's tongue 1.5 mm, with 0.4 mm between them (was 1.2 / 1.05 / 0.15 mm). If both parts come out at opposite ends of the tolerance, the lid can still be tight or loose; that needs a print to know.
+- **Snap tabs:** 1.6 mm thick with a 0.9 mm hook, of which 0.5 mm catches the lid. The bend is about 3 %, fine for PA12. The walls behind the tabs are 1.5 mm on both parts (were 0.8 mm).
+- **XLR holes:** 22.7 mm across (0.5 mm clearance all round, was 0.35 mm). The middle 7.2 mm of each web between two holes is removed, because it was 0.6 mm thick. The five holes are now one opening, with a web stub about 1.5 mm wide above and below each gap.
+- **Latch recesses:** 2.4 mm deep in the 3.5 mm wall, leaving 1.1 mm. This is under the 1.5 mm guideline but over the 0.8 mm that the 8001 resin page recommends; each thin area is 15 mm wide and held on three sides. Latch travel is 2.7 mm (was 3.0 mm); the real travel is still not looked up.
+- **Other:** port numbers are engraved 0.8 mm deep (was 0.6 mm); the lid's ribs are 1.5 mm thick (were 1.2 mm); the gap where tray and lid meet at the front is 0.2 mm (was 0.1 mm).
+- **Side effects of the thicker wall:** the USB-C socket's face is now 2.9 mm behind the outer wall (was 1.8 mm) and the RJ45 3.9 mm. The USB-C opening is 13 × 7 mm, so a plug with a larger moulding will not reach.
+- **Checked:** both parts are single valid solids. No part of the board's 3D model touches the case; smallest gaps are 0.43 mm (lid to XLR) and 0.75 mm (tray to RJ45). Tray and lid do not overlap, and the hooks hold when the lid is lifted.
+- **Pictures:** `enclosure/render.py` now also renders each part on its own, the right way up and upside down (`render-top-part*.png`, `render-bottom-part*.png`), with the bottom as black nylon.
+- **Logo:** the `IN` monogram from the board's silkscreen is inset 0.8 mm deep in the top of the lid (added at the user's request). It is twice the board's size, 15.4 × 22.4 mm with 2.4 mm strokes, centred on the flat rear part of the top, and reads from the front like the port numbers. The roof is 1.6 mm thick under it.
+- **Not done:** nothing is ordered or printed. JLC3DP reviews uploaded files and may still object to the 1.1 mm walls.

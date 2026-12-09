@@ -56,9 +56,6 @@ LATCH_W = 15.0         # recess width (the latch tab is 10 wide)
 LATCH_DEPTH = 1.6      # recess depth into the 2.4 mm front wall
 LATCH_Z0 = 23.5        # bottom of the recess (the tab spans 24.2 to 31.4)
 FRONT_GAP = 0.1        # gap between tray and lid where they meet at the front
-LED_X = [-55 + 23 * i for i in range(5)]
-LED_Y = 2.0
-BUTTONS = [(21.5, -17.0), (29.5, -8.0)]   # two tact switches (BOOTSEL, RESET)
 
 # ---------------------------------------------------------------- derived
 IN_X = BOARD_X + 2 * CLEAR
@@ -182,18 +179,12 @@ def lid():
     p -= prism(IN_X, IN_Y, R_IN, Z_SPLIT - 1, Z_ROOF)
 
     add = []
-    for x in LED_X:                          # light pipes over the status LEDs
-        add.append(cyl(3.5, 3.4, Z_ROOF, x, LED_Y))
-    for x, y in BUTTONS:                     # guide tubes for a pin to the buttons
-        add.append(cyl(5.5, 6.0, Z_ROOF, x, y))
     for x in (-34.5, -11.5, 11.5, 34.5):     # ribs between the five ports
         add.append(box(x - 0.6, x + 0.6, -3, IN_Y / 2, 27.5, Z_ROOF))
     add.append(box(-IN_X / 2, IN_X / 2, -3.6, -2.4, 27.0, Z_ROOF))
     for a in add:
         p += a
 
-    for x, y in BUTTONS:
-        p -= cyl(2.6, 5, Z_TOP + 1, x, y)
     # vent slots high in both side walls
     for i in range(7):
         y = -17 + 5 * i

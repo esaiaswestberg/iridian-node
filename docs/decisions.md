@@ -377,6 +377,7 @@ Notes:
 - OSP was chosen over the suggested ENIG. Open pads (test pads, SWD header, unfitted footprints) will be harder to solder and probe later.
 - JLCPCB flags the 25 MHz crystal X1 (C9006) as "difficult to process" and leaves it unticked by default; it has to be ticked by hand. It gets an "advanced option review", which may add a fee.
 - To check on JLCPCB's placement drawing before production: L2 dot at pad 2 (+1V1 end); U14–U18 pin 1 at the corner next to the 1 µF capacitor; D8 cathode band towards VBUS.
+- Checked on JLCPCB's placement picture (2026-12-09, top side): all 86 pin-1 and polarity marks were matched by position against the board file. Every pin-1 dot sits on pad 1. L2's polarity dot is at pad 2 (+1V1). D8's band is at pad 1 (VBUS). LED cathodes are at pad 1 (GND). C87's plus is at pad 1 (PoE 5 V). Nothing is placed on the bottom side. Not checkable from the picture: parts without polarity, and solder quality.
 
 ## Firmware protocol core (2026-12-07)
 

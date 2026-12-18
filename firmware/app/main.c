@@ -131,6 +131,7 @@ static void status(void) {
     printf("Power from %s. USB offers %s. Ports allowed on: %d\n",
            supply_is_poe() ? "PoE" : "USB", offer[budget.offer], budget.ports);
     if (watchdog_restart) puts("Last start: by the watchdog (the program had stopped)");
+    if (usb_reconnects()) printf("USB bus re-joined %lu times\n", (unsigned long)usb_reconnects());
     struct net_status e = net_status();
     const uint8_t *m = node.mac;
     printf("Mode switch: %s. MAC address %02X:%02X:%02X:%02X:%02X:%02X\n",

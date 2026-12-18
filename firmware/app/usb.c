@@ -102,8 +102,41 @@ void usb_init(struct usb_link *link) {
     tusb_init();
 }
 
+// The computer's USB port can stop talking to the board without telling it:
+// plugging a DMX cable into an XLR was seen to do this (an electrical
+// disturbance; the computer's port goes quiet and the board sees a suspended
+// bus that never resumes). If the bus stays suspended, drop off the bus and
+// come back once, which makes the computer set the board up again. Only once
+// per suspend, so a sleeping computer is not disturbed again and again.
+#define SUSPEND_RECONNECT_MS 1500
+#define OFF_BUS_MS 500
+static uint32_t reconnects;
+
+static void recover(uint32_t now_ms) {
+    static enum { ACTIVE, SUSPENDED, OFF_BUS, TRIED } state;
+    static uint32_t since;
+    if (state == OFF_BUS) {
+        if (now_ms - since < OFF_BUS_MS) return;
+        tud_connect();
+        state = TRIED;
+    } else if (!tud_suspended()) {
+        state = ACTIVE;
+    } else if (state == ACTIVE) {
+        state = SUSPENDED;
+        since = now_ms;
+    } else if (state == SUSPENDED && now_ms - since >= SUSPEND_RECONNECT_MS) {
+        reconnects++;
+        tud_disconnect();
+        state = OFF_BUS;
+        since = now_ms;
+    }
+}
+
+uint32_t usb_reconnects(void) { return reconnects; }
+
 void usb_poll(uint32_t now_ms) {
     tud_task();
+    recover(now_ms);
     // Before this, TinyUSB would take the read for one on endpoint 0, which the
     // computer is using to find out what the device is.
     if (!tud_vendor_mounted()) return;

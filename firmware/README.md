@@ -47,7 +47,7 @@ type `help`.
 
 | Command | What it checks |
 | --- | --- |
-| `status` | VBUS voltage, CC voltages and the USB current offer, PoE or USB supply, mode switch, which ports are on |
+| `status` | VBUS voltage, CC voltages and the USB current offer, PoE or USB supply, mode switch, which ports are on, how often the board re-joined the USB bus by itself, running time, reset cause, whether the watchdog caused the last start |
 | `port N on` / `off` | The port's power switch (measure 3.3 V on the ADM2587E supply, and the isolated 3.3 V) |
 | `led N on` / `off`, `leds` | Port LEDs |
 | `dmx N [level]` | 2 s of DMX on port N, every channel at `level` (check with a fixture or logic analyser) |

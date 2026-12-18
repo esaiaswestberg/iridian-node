@@ -8,6 +8,8 @@
 #include "pico/stdlib.h"
 #include "pico/bootrom.h"
 #include "hardware/watchdog.h"
+#include "hardware/structs/powman.h"
+#include "tusb.h"
 #include "bringup.h"
 
 // The watchdog restarts the board if the program stops for this long. The
@@ -15,7 +17,8 @@
 // restart puts every pin back to its reset state, so the pull-downs on the
 // board switch all ports off.
 #define WATCHDOG_MS 8000
-static bool watchdog_restart;   // this start was caused by the watchdog
+static bool watchdog_restart;
+static uint32_t usb_reconnects;   // times the board re-joined the USB bus by itself   // this start was caused by the watchdog
 
 static void help(void) {
     puts("Commands:\n"
@@ -60,6 +63,15 @@ static void run(char *line) {
     } else if (!strcmp(cmd, "status")) {
         power_report();
         printf("Mode switch %s\n", mode_is_ethernet() ? "Ethernet" : "USB");
+        printf("USB reconnects %lu\n", (unsigned long)usb_reconnects);
+        printf("Running for %lu s\n", (unsigned long)(to_ms_since_boot(get_absolute_time()) / 1000));
+        uint32_t why = powman_hw->chip_reset;
+        printf("Reset cause %s%s%s%s(%08lx)\n",
+               why & POWMAN_CHIP_RESET_HAD_POR_BITS ? "power-on " : "",
+               why & POWMAN_CHIP_RESET_HAD_BOR_BITS ? "supply-dip " : "",
+               why & POWMAN_CHIP_RESET_HAD_RUN_LOW_BITS ? "reset-button " : "",
+               why & POWMAN_CHIP_RESET_HAD_GLITCH_DETECT_BITS ? "glitch " : "",
+               (unsigned long)why);
         printf("Last start  %s\n", watchdog_restart ? "by the watchdog (the program had stopped)"
                                                     : "normal");
     } else if (!strcmp(cmd, "port")) {
@@ -117,6 +129,30 @@ static void run(char *line) {
     }
 }
 
+// The computer's USB port can stop talking to the board without telling it:
+// plugging a DMX cable into an XLR was seen to do this (an electrical
+// disturbance; the computer's port goes quiet and the board sees a suspended
+// bus that never resumes). If the bus stays suspended, drop off the bus and
+// come back once, which makes the computer set the board up again. Only once
+// per suspend, so a sleeping computer is not disturbed again and again.
+#define USB_SUSPEND_RECONNECT_MS 1500
+
+// Call often.
+static void usb_recover_task(void) {
+    static uint32_t since;
+    static bool was_suspended, tried;
+    uint32_t now = to_ms_since_boot(get_absolute_time());
+    bool suspended = tud_suspended();
+    if (!suspended) { was_suspended = tried = false; return; }
+    if (!was_suspended) { was_suspended = true; since = now; }
+    if (tried || now - since < USB_SUSPEND_RECONNECT_MS) return;
+    tried = true;
+    usb_reconnects++;
+    tud_disconnect();
+    for (int i = 0; i < 5; i++) { sleep_ms(100); watchdog_update(); }
+    tud_connect();
+}
+
 int main(void) {
     // Safe states first: ports off, drivers disabled, LEDs off.
     power_init();
@@ -133,8 +169,10 @@ int main(void) {
 
     for (;;) {
         watchdog_update();
+        usb_recover_task();
         if (stdio_usb_connected() && !greeted) {
             puts("\nIridian Node v0.2 bring-up. Type help.");
+
             if (watchdog_restart) puts("Note: the watchdog restarted the board (the program had stopped).");
             printf("> ");
             greeted = true;

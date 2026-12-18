@@ -22,6 +22,7 @@ void dmx_init(void);
 void dmx_port_idle(int port, bool powered);
 void dmx_send_frames(int port, uint8_t level, int frames);
 void dmx_listen(int port, int ms);
+void dmx_hold(int port, bool high, int ms);
 
 // eth.c
 void eth_test(void);

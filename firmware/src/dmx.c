@@ -3,6 +3,7 @@
 #include "pico/stdlib.h"
 #include "hardware/clocks.h"
 #include "hardware/pio.h"
+#include "hardware/watchdog.h"
 #include "bringup.h"
 #include "dmx_tx.pio.h"
 
@@ -107,12 +108,34 @@ void dmx_listen(int port, int ms) {
     gpio_put(PIN_DMX_DIR(port), 0);
     bool last = gpio_get(rx);
     bool first = last;
-    uint32_t edges = 0;
+    uint32_t edges = 0, samples = 0, high = 0;
     absolute_time_t end = make_timeout_time_ms(ms);
     while (!time_reached(end)) {
         bool now = gpio_get(rx);
         if (now != last) { edges++; last = now; }
+        samples++;
+        high += now;
     }
-    printf("Port %d RX: level %d at start, %lu edges in %d ms%s\n", port + 1, first,
-           (unsigned long)edges, ms, edges ? " (data on the line)" : " (line idle)");
+    printf("Port %d RX: level %d at start, %lu edges in %d ms, high %.1f %% of the time%s\n",
+           port + 1, first, (unsigned long)edges, ms, 100.0 * high / samples,
+           edges ? " (data on the line)" : " (line idle)");
+}
+
+// Drives the line to one steady level, to measure the driver with a multimeter:
+// high = idle (mark), XLR pin 3 above pin 2; low = break (space), pin 3 below pin 2.
+void dmx_hold(int port, bool high, int ms) {
+    uint tx = PIN_DMX_TX(port);
+    if (!port_is_on(port)) {
+        printf("Port %d is off. Turn it on first: port %d on\n", port + 1, port + 1);
+        return;
+    }
+    gpio_put(tx, high);
+    gpio_put(PIN_DMX_DIR(port), 1);           // drive the line
+    printf("Port %d: driving the line %s for %d s\n", port + 1, high ? "high" : "low", ms / 1000);
+    for (int t = 0; t < ms; t += 100) {
+        sleep_ms(100);
+        watchdog_update();
+    }
+    dmx_port_idle(port, true);                // back to receive
+    printf("Port %d: released\n", port + 1);
 }

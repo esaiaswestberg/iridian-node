@@ -30,6 +30,7 @@ static void help(void) {
          "  mac               read the MAC address from the EEPROM\n"
          "  oled on|off       light every pixel of the display / turn it off\n"
          "  boot              restart in USB boot mode (to load new firmware)\n"
+         "  hold P 0|1        drive port P's line steadily low or high for 20 s\n"
          "  hang              stop the program on purpose, to test the watchdog\n"
          "  help");
 }
@@ -87,6 +88,13 @@ static void run(char *line) {
     } else if (!strcmp(cmd, "rx")) {
         int p = arg_port(a1);
         if (p >= 0) dmx_listen(p, 1000);
+    } else if (!strcmp(cmd, "hold")) {
+        int p = arg_port(a1);
+        if (p < 0) return;
+        if (!a2 || (strcmp(a2, "0") && strcmp(a2, "1"))) { puts("Use: hold P 0|1"); return; }
+        led_set(p, true);
+        dmx_hold(p, a2[0] == '1', 20000);
+        led_set(p, false);
     } else if (!strcmp(cmd, "eth")) {
         eth_test();
     } else if (!strcmp(cmd, "i2c")) {

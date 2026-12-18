@@ -56,7 +56,21 @@ type `help`.
 | `i2c`, `mac` | I2C scan; MAC address from the EEPROM |
 | `oled on` / `off` | Lights every pixel of an SSD1306 display |
 | `boot` | Restart in USB boot mode |
+| `hold P 0\|1` | Drives port P's line steadily low (0) or high (1) for 20 s, to measure the driver with a multimeter between XLR pins 3 and 2 |
 | `hang` | Stops the program on purpose. The watchdog should restart the board within 8 s, with all ports off; `status` then says the last start was by the watchdog |
+
+### Port test with an RS485 adapter
+
+`tools/port_test.py` tests ports one at a time with a USB RS485 adapter wired to
+XLR pins 2 (B, data -) and 3 (A, data +). For each port the board sends DMX to the
+adapter, then the adapter sends to the port, then it waits 20 s for the adapter to
+be moved to the next port. It prints what it is doing and a summary at the end.
+
+```bash
+python3 firmware/tools/port_test.py /dev/cu.usbmodem101 /dev/cu.usbserial-XXXX 1 2 3 4 5
+```
+
+macOS only (it sets the 250 kbaud speed the macOS way); standard library only.
 
 `rx` on an unconnected port should report level 1 and no edges (the line bias
 holds it idle). The console runs one command at a time, so to see a port

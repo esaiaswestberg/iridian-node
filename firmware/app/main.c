@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "hardware/watchdog.h"
 #include "pico/bootrom.h"
 #include "pico/multicore.h"
 #include "pico/rand.h"
@@ -26,9 +27,30 @@ static uint8_t levels[NUM_PORTS][DMX_SLOTS];   // as set on the console
 
 static uint32_t now_ms(void) { return to_ms_since_boot(get_absolute_time()); }
 
+// The watchdog restarts the board if either core stops. Core 0 feeds it, but
+// only while core 1 (DMX) is still counting. A restart puts every pin back to
+// its reset state, so the pull-downs on the board switch all ports off; the
+// firmware then starts again from the safe state.
+#define WATCHDOG_MS 2000      // core 0 may be this late (a full console print is far shorter)
+#define CORE1_STALL_MS 500    // core 1 may go this long without a round of its loop
+static volatile uint32_t core1_rounds;
+static bool watchdog_restart;   // this start was caused by the watchdog
+
 static void core1_main(void) {
-    for (;;)
+    for (;;) {
         for (int p = 0; p < NUM_PORTS; p++) dmx_output_poll(&ports[p], time_us_64());
+        core1_rounds++;
+    }
+}
+
+static void watchdog_task(void) {
+    static uint32_t seen, at_ms;
+    uint32_t rounds = core1_rounds;
+    if (rounds != seen) {
+        seen = rounds;
+        at_ms = now_ms();
+    }
+    if (now_ms() - at_ms < CORE1_STALL_MS) watchdog_update();
 }
 
 // The mode switch: low = USB, high = Ethernet. A change must last, since switch
@@ -108,6 +130,7 @@ static void status(void) {
                                          "lost: fading", "lost: blackout", "lost: stopped"};
     printf("Power from %s. USB offers %s. Ports allowed on: %d\n",
            supply_is_poe() ? "PoE" : "USB", offer[budget.offer], budget.ports);
+    if (watchdog_restart) puts("Last start: by the watchdog (the program had stopped)");
     struct net_status e = net_status();
     const uint8_t *m = node.mac;
     printf("Mode switch: %s. MAC address %02X:%02X:%02X:%02X:%02X:%02X\n",
@@ -213,9 +236,12 @@ int main(void) {
     usb_link_init(&usb_link, &link_io, &node);
     usb_init(&usb_link);
     stdio_init_all();
+    watchdog_restart = watchdog_enable_caused_reboot();
+    watchdog_enable(WATCHDOG_MS, true);
 
     absolute_time_t next = get_absolute_time();
     for (;;) {
+        watchdog_task();
         usb_poll(now_ms());
         console_task();
         net_poll(ethernet_mode(), now_ms());

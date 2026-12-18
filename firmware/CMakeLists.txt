@@ -31,6 +31,7 @@ target_link_libraries(bringup
     hardware_i2c
     hardware_pio
     hardware_spi
+    hardware_watchdog
 )
 
 # Console on the USB-C port (USB serial). No UART: every pin is in use.
@@ -66,6 +67,7 @@ target_link_libraries(iridian_node
     tinyusb_device   # with our own descriptors, in app/usb.c
     hardware_adc
     hardware_dma
+    hardware_watchdog
     hardware_i2c
     hardware_pio
     hardware_spi

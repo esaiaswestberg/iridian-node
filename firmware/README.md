@@ -56,6 +56,7 @@ type `help`.
 | `i2c`, `mac` | I2C scan; MAC address from the EEPROM |
 | `oled on` / `off` | Lights every pixel of an SSD1306 display |
 | `boot` | Restart in USB boot mode |
+| `hang` | Stops the program on purpose. The watchdog should restart the board within 8 s, with all ports off; `status` then says the last start was by the watchdog |
 
 `rx` on an unconnected port should report level 1 and no edges (the line bias
 holds it idle). The console runs one command at a time, so to see a port

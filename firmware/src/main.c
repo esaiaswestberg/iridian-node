@@ -7,7 +7,15 @@
 #include <string.h>
 #include "pico/stdlib.h"
 #include "pico/bootrom.h"
+#include "hardware/watchdog.h"
 #include "bringup.h"
+
+// The watchdog restarts the board if the program stops for this long. The
+// longest command (eth: 3 s wait for a link) must fit with room to spare. A
+// restart puts every pin back to its reset state, so the pull-downs on the
+// board switch all ports off.
+#define WATCHDOG_MS 8000
+static bool watchdog_restart;   // this start was caused by the watchdog
 
 static void help(void) {
     puts("Commands:\n"
@@ -22,6 +30,7 @@ static void help(void) {
          "  mac               read the MAC address from the EEPROM\n"
          "  oled on|off       light every pixel of the display / turn it off\n"
          "  boot              restart in USB boot mode (to load new firmware)\n"
+         "  hang              stop the program on purpose, to test the watchdog\n"
          "  help");
 }
 
@@ -50,6 +59,8 @@ static void run(char *line) {
     } else if (!strcmp(cmd, "status")) {
         power_report();
         printf("Mode switch %s\n", mode_is_ethernet() ? "Ethernet" : "USB");
+        printf("Last start  %s\n", watchdog_restart ? "by the watchdog (the program had stopped)"
+                                                    : "normal");
     } else if (!strcmp(cmd, "port")) {
         int p = arg_port(a1), on = p < 0 ? -1 : arg_onoff(a2);
         if (on < 0) return;
@@ -90,6 +101,9 @@ static void run(char *line) {
         sleep_ms(100);
         for (int p = 0; p < NUM_PORTS; p++) port_power(p, false);
         reset_usb_boot(0, 0);
+    } else if (!strcmp(cmd, "hang")) {
+        printf("Stopping. The watchdog should restart the board within %d s.\n", WATCHDOG_MS / 1000);
+        for (;;) tight_loop_contents();
     } else {
         printf("Unknown command '%s'. Type help.\n", cmd);
     }
@@ -102,14 +116,18 @@ int main(void) {
     board_init();
     i2c_bus_init();
     stdio_init_all();
+    watchdog_restart = watchdog_enable_caused_reboot();
+    watchdog_enable(WATCHDOG_MS, true);
 
     char line[64];
     size_t len = 0;
     bool greeted = false;
 
     for (;;) {
+        watchdog_update();
         if (stdio_usb_connected() && !greeted) {
             puts("\nIridian Node v0.2 bring-up. Type help.");
+            if (watchdog_restart) puts("Note: the watchdog restarted the board (the program had stopped).");
             printf("> ");
             greeted = true;
         } else if (!stdio_usb_connected()) {

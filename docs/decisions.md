@@ -495,3 +495,39 @@ The case is to be ordered from JLC3DP. Their design guideline (updated 2026-11-0
 - **Pictures:** `enclosure/render.py` now also renders each part on its own, the right way up and upside down (`render-top-part*.png`, `render-bottom-part*.png`), with the bottom as black nylon.
 - **Logo:** the `IN` monogram from the board's silkscreen is inset 0.8 mm deep in the top of the lid (added at the user's request). It is twice the board's size, 15.4 × 22.4 mm with 2.4 mm strokes, centred on the flat rear part of the top, and reads from the front like the port numbers. The roof is 1.6 mm thick under it.
 - **Not done:** nothing is ordered or printed. JLC3DP reviews uploaded files and may still object to the 1.1 mm walls.
+
+### Enclosure: thin spots found by JLC3DP's check (2026-12-09)
+
+JLC3DP's upload check flagged thin walls on the lid: yellow for 0.5 to 1.2 mm, red for under 0.5 mm. The red spots were knife edges I had not seen. The lid was measured all over with a script (wall thickness at about 28 000 points) and fixed. Where this section and the ones above disagree, this one is current.
+
+- **Front inside corners (red):** the lid's rounded inside corner ran into the cut for the tray's front wall and left a sliver tapering to nothing. The tray's front wall now starts 1 mm further back at its two ends, and the lid is cut to match.
+- **Latch recesses (red and yellow):** each recess had a flat floor just above the round XLR hole, leaving a thin wedge between them, and rounded corners that left slivers at the lid's top edge. The recess is now a plain 15 mm wide slot that runs straight down into the hole. It is 2.2 mm deep, leaving 1.3 mm of wall (was 2.4 mm deep, 1.1 mm of wall), which is over JLC3DP's 1.2 mm yellow limit. Latch travel is 2.5 mm (was 2.7 mm).
+- **Mode switch finger recess (yellow):** it left 1.0 mm of wall and cut into the lid's tongue. It now stops at the tongue, leaving 1.5 mm, and is 2 mm narrower. The switch knob's tip is now about 1 mm behind the recess floor (was 0.5 mm), so it needs a fingernail or a small tool.
+- **Snap hooks:** the hook tips on the tray are blunted (0.4 mm flat) so they are not knife edges.
+- **Left as it is:** the sharp inside points of the `IN` logo and of the port numbers are under 1.2 mm wide, but they are only 0.8 mm tall reliefs on a solid roof.
+- **Checked again:** both parts are single valid solids, nothing on the board touches the case, tray and lid do not overlap, and the hooks hold. After the fix the script finds no wall under 1.3 mm on the lid except those reliefs.
+- **Not done:** the new files have not been through JLC3DP's check. The files uploaded earlier are out of date.
+
+## Bring-up of the first assembled board (2026-12-18)
+
+First power-up of one of the two assembled boards, on USB, mode switch on USB, nothing else connected.
+
+- **Before power (user's multimeter, board unpowered):** VBUS to GND 19.96 kΩ (the two 10 kΩ sense resistors), 3V3 to GND 833 Ω, 5V to GND about 0.4 MΩ, D+ and D− to GND about 0.3 MΩ each, D+ to D− about 15 MΩ. No shorts. The meter reads 0.9 MΩ too high on its 200 MΩ range; the values above are corrected.
+- **Blank board:** came up in USB boot mode as the drive `RP2350` (UF2 Bootloader v1.1). No part got warm. 3V3 measured 3.29 V.
+- **Bring-up firmware:** `firmware/build/bringup.uf2` was copied to the drive; the board restarted from its flash chip and opened its USB console. Results from the console:
+  - `status`: VBUS 5.09 V, CC1 0.90 V, CC2 0.02 V, USB offer read as 1.5 A, power from USB, all ports off, mode switch USB.
+  - `i2c` and `mac`: the EEPROM answers on 0x50 to 0x57; MAC address 74:C9:0F:17:C3:A8.
+  - `eth`: W5500 version register 0x04 (correct); no link, as no cable was connected.
+- **Shown to work so far:** USB-C data lines, RP2350 with its 1.1 V supply and crystal, flash chip, 3.3 V regulator, power mux on the USB side, VBUS and CC sensing, mode switch input, I2C bus and MAC EEPROM, SPI to the W5500, the five port LEDs (the user saw them light one at a time).
+- **DMX ports, first test:** each port was switched on alone, then all five together. Every receive pin read idle (level 1, no edges). `dmx N 255` sent 88 frames at 43.8 frames/s on each port. VBUS stayed at 5.07 to 5.08 V with all five on, and the USB link stayed up. This shows the power switches, the firmware's DMX timing and that nothing collapses under the load. It does not yet show that the isolators put a signal on the XLRs: the receive pin has a pull-up and would read idle with a dead isolator too.
+- **Measured on the XLRs by the user (ports on, nothing connected): correct.** The user reported the readings as correct without giving the numbers or saying how many ports were measured. Expected values: pin 3 to pin 2 about 0.61 V, pin 3 to pin 1 about 1.96 V, pin 2 to pin 1 about 1.34 V (from the 330 / 150 / 330 Ω bias network on the isolated 3.3 V).
+- **Not tested yet:** DMX output seen by a fixture or analyser, RDM, Ethernet link and traffic, PoE and the PoE-to-USB handover, the OLED socket, current draw (no USB power meter), the second assembled board.
+- **One freeze, cause not found (2026-12-18):** after the XLR measurements the board stopped answering on its console while still listed as a USB device. It also ignored the 1200-baud restart request, so the whole program was stuck, not only the console. All five ports were on. RESET brought it back. During that window the user measured between the DMX pins with a multimeter and plugged a USB hub (with network and video adapters) into the computer; the board's own cable was not moved.
+  - Not reproduced by: the same on/off command sequence; seven minutes idle with all ports on and the console closed; one hub replug with all ports on; eight more minutes polled every three seconds (157 polls, VBUS 5.07 to 5.08 V), during which the user was asked to replug the hub and measure again.
+  - Open suspects: a supply dip or USB disturbance when the hub was first plugged in, or a static discharge into an XLR pin while measuring. Neither is shown.
+- **Watchdog added to both firmwares (2026-12-18),** because of that freeze. A stopped program now ends in a restart; a restart returns every pin to its reset state, so the board's pull-downs switch all ports off.
+  - Bring-up firmware: 8 s (its longest command waits 3 s). New command `hang` stops the program on purpose; `status` shows whether the last start was by the watchdog.
+  - Product firmware: 2 s. Core 0 feeds the watchdog only while core 1 (DMX output) has completed a round of its loop within the last 0.5 s, so a stop on either core restarts the board. `status` reports a watchdog start.
+  - Tested on the board (bring-up firmware): with all five ports on, `hang` led to a restart within 13 s of the command, ports off, `status` reporting a watchdog start. USB boot mode still held for 14 s after `boot`, so the watchdog does not cut loading short. The 13 host tests pass.
+  - Not tested: the product firmware's watchdog on the board (the product firmware has not been loaded yet), and a stop of core 1 alone.
+  - The watchdog does not explain the freeze. It only limits what a freeze costs.

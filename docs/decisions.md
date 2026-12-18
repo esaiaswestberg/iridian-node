@@ -583,3 +583,5 @@ First power-up of one of the two assembled boards, on USB, mode switch on USB, n
   - After the source stopped, port 1 went to "lost: holding".
   - 1743 frames received, 0 errors.
   - Not tested: sACN multicast, a real router's DHCP, the fixed 2.x.y.z address, traffic from another device, PoE, ports 2 to 5 at the adapter, RDM over Art-Net.
+- **All five DMX outputs tested under the product firmware (2026-12-18, 20:33 to 20:34)** with `firmware/tools/product_port_test.py`: Art-Net to universes 1 to 5 over Ethernet, each with its own levels, and the RS485 adapter moved from port to port. Every port put out exactly its own universe's levels: 129 or 130 of 129 or 130 full frames per port. A first run failed on faults in the script (it could not send from the terminal tab, and old frames were left in the adapter's buffer); both are fixed.
+  - Not covered: receiving on the ports under the product firmware (it has no command for that), break timing, RDM.

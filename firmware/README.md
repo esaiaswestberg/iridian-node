@@ -72,6 +72,14 @@ python3 firmware/tools/port_test.py /dev/cu.usbmodem101 /dev/cu.usbserial-XXXX 1
 
 macOS only (it sets the 250 kbaud speed the macOS way); standard library only.
 
+`tools/product_port_test.py` is the same idea for the product firmware in
+Ethernet mode: it sends Art-Net to universes 1 to 5, each with its own levels,
+and checks that each port puts out exactly its own universe.
+
+```bash
+python3 firmware/tools/product_port_test.py 192.168.2.2 /dev/cu.usbserial-XXXX 1 2 3 4 5
+```
+
 `rx` on an unconnected port should report level 1 and no edges (the line bias
 holds it idle). The console runs one command at a time, so to see a port
 receive, feed it from another DMX source and run `rx`.

@@ -8,6 +8,7 @@
 #include "pico/critical_section.h"
 #include "pico/stdlib.h"
 
+#include "dmx_in.pio.h"
 #include "dmx_out.pio.h"
 #include "pins.h"
 
@@ -24,6 +25,13 @@ static struct {
 } hw[NUM_PORTS];
 
 static critical_section_t cs;
+
+// One receiver for RDM answers, pointed at whichever port is listening. Only
+// one port listens at a time.
+#define RX_PIO pio2
+#define RX_SM  0
+static uint rx_offset;
+static int rx_port = -1;
 
 // TX floating and DIR low, so nothing feeds an unpowered ADM2587E. The input
 // is off too, so a floating pin cannot leak (RP2350 erratum E9).
@@ -85,6 +93,45 @@ static void hw_start(int port, const uint8_t *frame, size_t len) {
 // The state machine raises its flag when the last slot is out.
 static bool hw_busy(int port) { return !pio_interrupt_get(hw[port].pio, hw[port].sm); }
 
+static void hw_rx_end(int port) {
+    if (rx_port != port) return;
+    pio_sm_set_enabled(RX_PIO, RX_SM, false);
+    gpio_set_input_enabled(PIN_DMX_RX(port), false);
+    rx_port = -1;
+}
+
+static void hw_rx_begin(int port) {
+    if (rx_port >= 0) hw_rx_end(rx_port);
+    uint rx = PIN_DMX_RX(port);
+    gpio_set_function(rx, GPIO_FUNC_NULL);   // read only; the board pulls it up
+    gpio_disable_pulls(rx);
+    gpio_set_input_enabled(rx, true);
+
+    pio_sm_config c = dmx_in_program_get_default_config(rx_offset);
+    sm_config_set_in_pins(&c, rx);
+    sm_config_set_jmp_pin(&c, rx);
+    sm_config_set_in_shift(&c, true, false, 32);   // LSB first, no autopush
+    sm_config_set_fifo_join(&c, PIO_FIFO_JOIN_RX);
+    sm_config_set_clkdiv(&c, (float)clock_get_hz(clk_sys) / PIO_HZ);
+    pio_sm_init(RX_PIO, RX_SM, rx_offset, &c);
+    pio_sm_clear_fifos(RX_PIO, RX_SM);
+    pio_interrupt_clear(RX_PIO, RX_SM);
+    pio_sm_set_enabled(RX_PIO, RX_SM, true);
+    rx_port = port;
+}
+
+static size_t hw_rx_read(int port, uint8_t *buf, size_t size, bool *bad) {
+    if (rx_port != port) return 0;
+    size_t n = 0;
+    while (n < size && !pio_sm_is_rx_fifo_empty(RX_PIO, RX_SM))
+        buf[n++] = (uint8_t)(pio_sm_get(RX_PIO, RX_SM) >> 24);
+    if (pio_interrupt_get(RX_PIO, RX_SM)) {
+        pio_interrupt_clear(RX_PIO, RX_SM);
+        *bad = true;
+    }
+    return n;
+}
+
 static void hw_lock(void) { critical_section_enter_blocking(&cs); }
 static void hw_unlock(void) { critical_section_exit(&cs); }
 
@@ -93,6 +140,9 @@ const struct dmx_hw dmx_hw = {
     .line = hw_line,
     .start = hw_start,
     .busy = hw_busy,
+    .rx_begin = hw_rx_begin,
+    .rx_read = hw_rx_read,
+    .rx_end = hw_rx_end,
     .lock = hw_lock,
     .unlock = hw_unlock,
 };
@@ -104,7 +154,11 @@ void dmx_hw_init(void) {
     uint offset[2] = {pio_add_program(pio0, &dmx_out_program),
                       pio_add_program(pio1, &dmx_out_program)};
 
+    rx_offset = pio_add_program(RX_PIO, &dmx_in_program);
+    pio_sm_claim(RX_PIO, RX_SM);
+
     for (int p = 0; p < NUM_PORTS; p++) {
+        gpio_set_input_enabled(PIN_DMX_RX(p), false);
         gpio_init(PIN_DMX_EN(p));
         gpio_put(PIN_DMX_EN(p), 0);
         gpio_set_dir(PIN_DMX_EN(p), GPIO_OUT);

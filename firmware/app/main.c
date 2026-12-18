@@ -148,6 +148,11 @@ static void help(void) {
          "  fill P L          every channel\n"
          "  loss P hold|fade|stop   what to do when levels stop coming\n"
          "  end P             act as if the source had stopped\n"
+         "  rdm P             find the RDM devices on a port\n"
+         "  info P UID        ask a device what it is (UID as 7FF0:00000001)\n"
+         "  addr P UID N      set a device's DMX start address\n"
+         "  rdmwait P MS      how long to wait for RDM answers (standard: 3;\n"
+         "                    more only for a simulated device)\n"
          "  boot              restart in USB boot mode (to load new firmware)");
 }
 
@@ -177,6 +182,113 @@ static void status(void) {
                !s.powered ? "off" : s.sending ? "sending" : "not sending",
                signal[s.signal], (unsigned long)s.frames, (unsigned long)s.stalls);
     }
+}
+
+// --- RDM from the console ---
+
+static void background(void);
+
+static rdm_uid own_uid(void) {
+    const uint8_t *m = node.mac;
+    return rdm_uid_make(NODE_ESTA, (uint32_t)m[2] << 24 | (uint32_t)m[3] << 16 |
+                                   (uint32_t)m[4] << 8 | m[5]);
+}
+
+static void print_uid(rdm_uid uid) {
+    printf("%04X:%08lX", rdm_uid_manufacturer(uid), (unsigned long)rdm_uid_device(uid));
+}
+
+// Sends one request on a port and waits for the outcome. The rest of the
+// firmware carries on meanwhile, but no other console command is taken.
+static enum rdm_line rdm_transact(void *ctx, enum rdm_expect expect, const uint8_t *req,
+                                  size_t req_len, uint8_t *resp, size_t resp_size,
+                                  size_t *resp_len) {
+    struct dmx_output *o = ctx;
+    enum rdm_line line = RDM_LINE_TIMEOUT;
+    if (!dmx_output_rdm_request(o, expect, req, req_len)) return line;
+    while (!dmx_output_rdm_result(o, &line, resp, resp_size, resp_len)) background();
+    return line;
+}
+
+static bool rdm_discover(int p) {
+    static struct rdm_discovery d;
+    static rdm_uid found[32];
+    if (!dmx_output_status(&ports[p]).powered) {
+        printf("Port %d is off\n", p + 1);
+        return true;
+    }
+    uint32_t start = now_ms();
+    rdm_discovery_start(&d, own_uid(), (uint8_t)(p + 1), found, 32);
+    while (rdm_discovery_step(&d, rdm_transact, &ports[p]) == RDM_DISC_RUNNING) {}
+    static const char *const end[] = {"", "complete", "list full", "gave up: the line is noisy"};
+    printf("Port %d: %u found, %lu requests, %lu ms (%s)\n", p + 1, (unsigned)d.count,
+           (unsigned long)d.requests, (unsigned long)(now_ms() - start), end[d.status]);
+    for (size_t i = 0; i < d.count; i++) {
+        printf("  ");
+        print_uid(found[i]);
+        putchar('\n');
+    }
+    return true;
+}
+
+// GET or SET of one parameter on one device. Prints what came back.
+static bool rdm_command(int p, const char *uid_text, uint8_t cc, uint16_t pid,
+                        const uint8_t *pd, uint8_t pdl, struct rdm_msg *resp) {
+    static uint8_t transaction;
+    unsigned manufacturer;
+    unsigned long device;
+    if (!uid_text || sscanf(uid_text, "%4x:%8lx", &manufacturer, &device) != 2) return false;
+    struct rdm_msg req = {
+        .dest = rdm_uid_make((uint16_t)manufacturer, (uint32_t)device),
+        .src = own_uid(),
+        .transaction = transaction++,
+        .port_or_type = (uint8_t)(p + 1),
+        .cc = cc,
+        .pid = pid,
+        .pdl = pdl,
+    };
+    if (pdl) memcpy(req.pd, pd, pdl);
+    uint8_t out[RDM_MAX_PACKET], in[RDM_MAX_PACKET];
+    size_t in_len = 0, out_len = rdm_encode(&req, out, sizeof out);
+    enum rdm_line line = rdm_transact(&ports[p], RDM_EXPECT_PACKET, out, out_len,
+                                      in, sizeof in, &in_len);
+    resp->pdl = 0;
+    resp->port_or_type = 0xFF;
+    if (line == RDM_LINE_TIMEOUT) {
+        puts("No answer");
+    } else if (line == RDM_LINE_COLLISION || rdm_decode(in, in_len, resp) != RDM_OK) {
+        printf("Unreadable answer (%u bytes)\n", (unsigned)in_len);
+        resp->port_or_type = 0xFF;
+    } else if (!rdm_is_response_to(&req, resp)) {
+        puts("An answer to something else");
+        resp->port_or_type = 0xFF;
+    } else if (resp->port_or_type == RDM_NACK_REASON && resp->pdl >= 2) {
+        printf("Refused, reason %u\n", resp->pd[0] << 8 | resp->pd[1]);
+    } else if (resp->port_or_type != RDM_ACK) {
+        printf("Answer type %u\n", resp->port_or_type);
+    }
+    return true;
+}
+
+static bool rdm_info(int p, const char *uid) {
+    struct rdm_msg r;
+    if (!rdm_command(p, uid, RDM_GET_COMMAND, RDM_PID_DEVICE_INFO, NULL, 0, &r)) return false;
+    if (r.port_or_type == RDM_ACK && r.pdl >= 19)
+        printf("Model %04X, software %02X%02X%02X%02X, footprint %u channels, "
+               "start address %u, personality %u of %u\n",
+               r.pd[2] << 8 | r.pd[3], r.pd[6], r.pd[7], r.pd[8], r.pd[9],
+               r.pd[10] << 8 | r.pd[11], r.pd[14] << 8 | r.pd[15], r.pd[12], r.pd[13]);
+    return true;
+}
+
+static bool rdm_address(int p, const char *uid, int address) {
+    struct rdm_msg r;
+    uint8_t pd[2] = {(uint8_t)(address >> 8), (uint8_t)address};
+    if (address < 0 ||
+        !rdm_command(p, uid, RDM_SET_COMMAND, RDM_PID_DMX_START_ADDRESS, pd, 2, &r))
+        return false;
+    if (r.port_or_type == RDM_ACK) printf("Start address set to %d\n", address);
+    return true;
 }
 
 // A number from lo to hi, or -1.
@@ -211,6 +323,15 @@ static bool command(int p, const char *cmd, const char *a, const char *b) {
     }
     if (!strcmp(cmd, "end")) {
         dmx_output_terminated(&ports[p]);
+        return true;
+    }
+    if (!strcmp(cmd, "rdm")) return rdm_discover(p);
+    if (!strcmp(cmd, "info")) return rdm_info(p, a);
+    if (!strcmp(cmd, "addr")) return rdm_address(p, a, number(b, 1, DMX_SLOTS));
+    if (!strcmp(cmd, "rdmwait")) {
+        int ms = number(a, 3, 1000);
+        if (ms < 0) return false;
+        dmx_output_set_rdm_wait(&ports[p], ms == 3 ? RDM_REPLY_WAIT_US : (uint32_t)ms * 1000);
         return true;
     }
     return false;
@@ -249,6 +370,19 @@ static void console_task(void) {
     }
 }
 
+// Everything the main loop does besides taking console commands.
+static void background(void) {
+    static absolute_time_t next;
+    watchdog_task();
+    usb_poll(now_ms());
+    net_poll(ethernet_mode(), now_ms());
+    if (time_reached(next)) {
+        screen_task();
+        power_task();
+        next = make_timeout_time_ms(10);
+    }
+}
+
 int main(void) {
     dmx_hw_init();   // safe states first
     net_hw_init();
@@ -269,16 +403,8 @@ int main(void) {
     watchdog_restart = watchdog_enable_caused_reboot();
     watchdog_enable(WATCHDOG_MS, true);
 
-    absolute_time_t next = get_absolute_time();
     for (;;) {
-        watchdog_task();
-        usb_poll(now_ms());
+        background();
         console_task();
-        net_poll(ethernet_mode(), now_ms());
-        if (time_reached(next)) {
-            screen_task();
-            power_task();
-            next = make_timeout_time_ms(10);
-        }
     }
 }

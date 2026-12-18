@@ -119,16 +119,58 @@ For testing, the USB-C port also has a serial console, in both modes. `P` is a p
 | `fill P L` | Every channel to level L |
 | `loss P hold` / `fade` / `stop` | What the port does on signal loss |
 | `end P` | Acts as if the source had stopped |
+| `rdm P` | Finds the RDM devices on the port and lists their UIDs |
+| `info P UID` | Asks a device what it is (UID as `7FF0:0000F001`) |
+| `addr P UID N` | Sets a device's DMX start address |
+| `rdmwait P MS` | How long the port waits for RDM answers. 3 is the standard (2.8 ms); more is only for a simulated device |
 | `boot` | Restart in USB boot mode |
 
 Levels set by hand count as a signal, so 10 s after the last command the port
 goes into signal loss. The default, hold, keeps the levels.
+
+### RDM test with a simulated fixture
+
+`tools/rdm_fixture.py` makes a USB RS485 adapter act as one or more RDM
+fixtures. It answers discovery, mute and un-mute, device information, and
+reading and setting the DMX start address.
+
+```bash
+python3 firmware/tools/rdm_fixture.py /dev/cu.usbserial-XXXX 3
+```
+
+The number is how many fixtures to simulate. Then, on the console, with the
+adapter on port 1:
+
+```text
+rdmwait 1 60
+rdm 1
+info 1 7FF0:0000F001
+addr 1 7FF0:0000F001 37
+rdmwait 1 3
+```
+
+`tools/rdm_port_test.py` does this for one port after another, telling you
+when to move the adapter:
+
+```bash
+python3 firmware/tools/rdm_port_test.py /dev/cu.usbmodem101 /dev/cu.usbserial-XXXX 1 2 3 4 5
+```
+
+A USB adapter answers in 20 to 45 ms; RDM allows 2 ms. `rdmwait` makes the port
+wait longer, so this tests the messages and the logic, not the timing. With the
+longer wait a search for three fixtures takes about 14 s, most of it waiting on
+empty ranges; at standard timing an empty port is searched in 0.15 s.
 
 ### How it works
 
 - Core 1 only sends DMX. Core 0 does everything else.
 - `dmx_out.pio` makes the whole signal in hardware, one state machine per port,
   fed by DMA. The processor only starts each frame.
+- An RDM request goes out between two DMX frames, with the same state machine.
+  The port then lets go of the line and `dmx_in.pio` (one receiver, on the
+  third PIO block, pointed at whichever port is listening) collects the answer.
+  At most every other packet on a port is RDM, so DMX keeps at least half its
+  rate. RDM is only reachable from the console so far.
 - Ethernet uses the W5500 as a plain network card, with the lwIP library doing
   the networking. `net.c` joins the two and the protocol core.
 - `usb.c` makes the USB-C port two devices in one: a serial port for the console
@@ -145,7 +187,7 @@ use it.
 | File | What it does |
 | --- | --- |
 | `dmx` | One universe of data per port; DMX timing and refresh rate |
-| `dmx_output` | Runs one port's output: power, frames, signal loss |
+| `dmx_output` | Runs one port's output: power, frames, signal loss, RDM requests and their answers |
 | `power_budget` | How many ports the power source can feed |
 | `node` | Art-Net and sACN: which port a packet is for, which sender to follow, answers to controllers. |
 | `usb_link` | The link to our own software over USB |

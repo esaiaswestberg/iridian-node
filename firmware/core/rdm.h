@@ -56,6 +56,8 @@ enum rdm_pid {
     RDM_PID_DISC_MUTE          = 0x0002,
     RDM_PID_DISC_UN_MUTE       = 0x0003,
     RDM_PID_QUEUED_MESSAGE     = 0x0020,
+    RDM_PID_DEVICE_INFO        = 0x0060,
+    RDM_PID_DMX_START_ADDRESS  = 0x00F0,
 };
 
 // Bits of the control field in mute and un-mute responses.

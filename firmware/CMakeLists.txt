@@ -54,6 +54,7 @@ add_executable(iridian_node
     app/usb.c
 )
 pico_generate_pio_header(iridian_node ${CMAKE_CURRENT_LIST_DIR}/app/dmx_out.pio)
+pico_generate_pio_header(iridian_node ${CMAKE_CURRENT_LIST_DIR}/app/dmx_in.pio)
 target_include_directories(iridian_node PRIVATE app src)   # lwipopts.h, tusb_config.h, pins.h
 target_compile_options(iridian_node PRIVATE -Wall -Wextra)
 target_link_libraries(iridian_node

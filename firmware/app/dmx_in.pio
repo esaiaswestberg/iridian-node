@@ -1,0 +1,20 @@
+; Receiver for RDM answers: 250 kbaud, 8 data bits. 2 MHz clock: one bit is
+; 8 cycles. Each byte ends up in the top 8 bits of a word in the RX FIFO.
+;
+; A byte whose stop bit is low is not a byte: it is a break, or two devices
+; talking at once. It is dropped, the flag is raised, and the receiver waits
+; for the line to go back to idle.
+
+.program dmx_in
+start:
+    wait 0 pin 0            ; start bit
+    set x, 7           [10] ; to the middle of the first data bit (12 cycles)
+bit:
+    in pins, 1
+    jmp x-- bit        [6]
+    jmp pin good            ; middle of the stop bit
+    irq nowait 0 rel        ; not a byte
+    wait 1 pin 0
+    jmp start
+good:
+    push noblock

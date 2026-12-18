@@ -54,8 +54,7 @@ XLR_Z = 14.15          # centre of the round XLR nose above the board's bottom f
 XLR_R = 10.85 + 0.5   # nose radius plus clearance
 WEB_CUT = 3.6          # half height of the web removed between XLR holes
 LATCH_W = 15.0         # recess width (the latch tab is 10 wide)
-LATCH_DEPTH = 2.4      # recess depth into the front wall (leaves 1.1 mm)
-LATCH_Z0 = 23.5        # bottom of the recess (the tab spans 24.2 to 31.4)
+LATCH_DEPTH = 2.2      # recess depth into the front wall (leaves 1.3 mm)
 FRONT_GAP = 0.2        # gap between tray and lid where they meet at the front
 
 # The IN logo, as drawn on the board's silkscreen (mm, centred, 7.7 x 11.2).
@@ -100,10 +99,11 @@ def openings():
             XLR_R, 20, align=(Align.CENTER, Align.CENTER, Align.MIN)))
         cuts.append(box(x - 3.0, x + 3.0, 40, 60, XLR_Z, 26.0))   # room for the latch stem
         # recess behind the latch tab so it can be pressed in; open at the top
-        # for a fingertip. Leaves LATCH_BACK of wall behind it.
-        cuts.append(Pos(x, OUT_Y / 2 - LATCH_DEPTH, LATCH_Z0) * Rot(-90, 0, 0) * extrude(
-            RectangleRounded(LATCH_W, 2 * (Z_TOP + 2 - LATCH_Z0), 2.5), 10)
-            & box(x - LATCH_W, x + LATCH_W, 40, 60, LATCH_Z0, Z_TOP + 2))
+        # for a fingertip. Leaves WALL - LATCH_DEPTH of wall behind it.
+        # It runs straight down into the round hole: a separate floor would
+        # leave a knife edge of material between the floor and the hole.
+        cuts.append(box(x - LATCH_W / 2, x + LATCH_W / 2, OUT_Y / 2 - LATCH_DEPTH, 60,
+                        XLR_Z, Z_TOP + 2))
     # the webs between neighbouring holes would be under 1.5 mm thick near the
     # centre line (too thin to print), so that part is removed: the five holes
     # join into one opening
@@ -115,7 +115,8 @@ def openings():
     cuts.append(usb)
     # back: mode slide switch, with a shallow finger recess outside
     cuts.append(box(-59.6, -52.4, -60, -44, 0.8, 4.6))
-    cuts.append(box(-62.0, -50.0, -60, -BOARD_Y / 2 - CLEAR - 1.0, 0.0, 6.5))
+    # (stops at the lid's tongue, so 1.5 mm of wall is left behind it)
+    cuts.append(box(-61.0, -50.0, -60, -BOARD_Y / 2 - CLEAR - (WALL - LIP_T - LIP_GAP), 0.0, 6.5))
     return cuts
 
 
@@ -129,6 +130,7 @@ def tabs():
                            Z_SPLIT, TAB_TOP))
             # hook: flat underside (holds the lid), sloped top (lets the lid push past)
             tri = Polygon((xo - LIP_T + 0.01, HOOK_Z0), (xo - LIP_T - HOOK, HOOK_Z0),
+                          (xo - LIP_T - HOOK, HOOK_Z0 + 0.4),     # blunt tip, no knife edge
                           (xo - LIP_T + 0.01, HOOK_Z1), align=None)
             hook = Pos(0, y - HOOK_W / 2, 0) * Rot(90, 0, 0) * extrude(tri, HOOK_W)
             add.append(hook if sx == 1 else mirror(hook, Plane.YZ))
@@ -147,8 +149,21 @@ def tabs():
 
 
 def front_strip(z0, z1):
-    """The front wall only (full width), between two heights."""
-    return prism(OUT_X, OUT_Y, R_OUT, z0, z1) & box(-OUT_X, OUT_X, IN_Y / 2, OUT_Y, z0, z1)
+    """The front wall only (full width), between two heights. At the two ends it
+    starts R_IN further back, where the inside corner's rounding begins, so the
+    lid is not left with a knife edge there."""
+    zone = box(-OUT_X, OUT_X, IN_Y / 2, OUT_Y, z0, z1)
+    for sx in (1, -1):
+        zone += box(*sorted((sx * IN_X / 2, sx * OUT_X)), IN_Y / 2 - R_IN, OUT_Y, z0, z1)
+    return prism(OUT_X, OUT_Y, R_OUT, z0, z1) & zone
+
+
+def front_cut(z0, z1):
+    """What the lid gives up to the tray's front wall, plus the inside corners."""
+    zone = box(-OUT_X, OUT_X, IN_Y / 2, OUT_Y, z0, z1)
+    for sx in (1, -1):
+        zone += box(*sorted((sx * (IN_X / 2 - R_IN), sx * OUT_X)), IN_Y / 2 - R_IN, OUT_Y, z0, z1)
+    return zone
 
 
 def tray():
@@ -209,7 +224,7 @@ def lid():
         shape = extrude(Polygon(*[(x * LOGO_SCALE, y * LOGO_SCALE) for x, y in pts], align=None),
                         LOGO_DEPTH + 1)
         p -= Pos(LOGO_POS[0], LOGO_POS[1], Z_TOP - LOGO_DEPTH) * Rot(0, 0, 180) * shape
-    p -= box(-OUT_X, OUT_X, IN_Y / 2, OUT_Y, Z_SPLIT - 1, XLR_Z + FRONT_GAP)
+    p -= front_cut(Z_SPLIT - 1, XLR_Z + FRONT_GAP)
     for c in tabs()[2]:
         p -= c
     for c in openings():

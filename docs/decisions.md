@@ -564,3 +564,9 @@ First power-up of one of the two assembled boards, on USB, mode switch on USB, n
   - Second test (20:01): no freeze at the end, but the log is unusable: two watchers ran at once and took each other's replies.
   - Third test (20:03 to 20:05, one watcher, about ten plug moves): every poll answered, reconnect count 0, running time 136 s without a restart. The disturbance did not occur in this round; it is occasional.
   - `status` in the bring-up firmware now also shows the running time and the processor's reset cause.
+- **Product firmware on the board for the first time (2026-12-18, 20:10), USB mode, USB power.** It shows up as "Iridian Node" with a console.
+  - `status`: power from USB, offer 1.5 A, 5 ports allowed, all five ports sending, MAC address read.
+  - DMX at the adapter on port 1: a steady stream of 514-byte frames (break, start code, 512 slots) at about 43 frames per second. `fill 1 11` gave level 11 on every slot; `set` of channels 1, 256 and 512 arrived exactly, 129 of 129 full frames.
+  - `end 1` (source stops): the port reported "lost: holding" and kept sending the last levels, as the default setting says.
+  - `boot` restarts into USB boot mode, and the firmware loads again from there.
+  - Not tested: the link to our own software, Ethernet (Art-Net, sACN), PoE, ports 2 to 5 at the adapter under this firmware, the watchdog (this firmware has no command to stop itself), the USB recovery, RDM.

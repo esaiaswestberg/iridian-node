@@ -570,3 +570,16 @@ First power-up of one of the two assembled boards, on USB, mode switch on USB, n
   - `end 1` (source stops): the port reported "lost: holding" and kept sending the last levels, as the default setting says.
   - `boot` restarts into USB boot mode, and the firmware loads again from there.
   - Not tested: the link to our own software, Ethernet (Art-Net, sACN), PoE, ports 2 to 5 at the adapter under this firmware, the watchdog (this firmware has no command to stop itself), the USB recovery, RDM.
+- **OLED status screen in the product firmware (2026-12-18).** `core/screen.c` decides the text and draws it with a 5 x 7 font; `app/oled.c` drives an SSD1306 (128 x 64, address 0x3C) and sends one changed text line per pass of the main loop.
+  - Shown: mode (USB or ETH), the network line (address, "No network cable", "Getting an address"; `*` after an address that is not from DHCP), the power source, a warning with the port count when the supply cannot feed all ports, and per port its universe and state.
+  - The display may be missing or plugged in later: the firmware looks for it every 2 s and sets it up again every 10 s.
+  - The I2C bus now runs at 400 kHz after the MAC address has been read.
+  - On the board: `status` reports "Display: connected". What the screen shows has to be confirmed by eye. `docs/oled-preview.png` shows three example screens drawn by the same code.
+- **Ethernet tested on the board (2026-12-18), product firmware, powered from USB (1.5 A), cable to the computer with Internet Sharing.**
+  - Link and address: chip OK, cable connected, 192.168.2.2 from DHCP; three pings answered in about 0.7 ms.
+  - Art-Net discovery: ArtPoll was answered with five ArtPollReply packets, one per port (universes 1 to 5, long name "Iridian Node 17C3A8", the board's MAC address).
+  - Art-Net levels: ArtDmx to universes 1 to 5 at 40 Hz made all five ports "live"; the RS485 adapter on port 1 received 108 of 108 full frames with exactly universe 1's levels.
+  - sACN levels (unicast, priority 100): the same, 107 of 107 frames at the adapter, all five ports "live".
+  - After the source stopped, port 1 went to "lost: holding".
+  - 1743 frames received, 0 errors.
+  - Not tested: sACN multicast, a real router's DHCP, the fixed 2.x.y.z address, traffic from another device, PoE, ports 2 to 5 at the adapter, RDM over Art-Net.

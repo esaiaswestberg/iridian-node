@@ -49,6 +49,7 @@ add_executable(iridian_node
     app/dmx_hw.c
     app/net.c
     app/net_hw.c
+    app/oled.c
     app/supply.c
     app/usb.c
 )

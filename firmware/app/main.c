@@ -15,6 +15,7 @@
 
 #include "dmx_hw.h"
 #include "net_hw.h"
+#include "oled.h"
 #include "pins.h"
 #include "supply.h"
 #include "usb.h"
@@ -92,6 +93,32 @@ static void power_task(void) {
     for (int p = 0; p < NUM_PORTS; p++) dmx_output_enable(&ports[p], p < n);
 }
 
+// The display: what it shows is worked out a few times a second.
+static void screen_task(void) {
+    static uint8_t picture[SCREEN_BYTES];
+    static uint32_t drawn_ms;
+    static bool drawn;
+    if (!drawn || now_ms() - drawn_ms >= 250) {
+        struct net_status e = net_status();
+        struct screen_info info = {
+            .ethernet_mode = ethernet_mode(),
+            .poe = supply_is_poe(),
+            .offer = budget.offer,
+            .ports_allowed = budget.ports,
+            .chip = e.chip, .link = e.link, .dhcp = e.dhcp,
+        };
+        memcpy(info.ip, e.ip, 4);
+        for (int p = 0; p < NUM_PORTS; p++) {
+            info.universe[p] = node.port[p].universe;
+            info.port[p] = dmx_output_status(&ports[p]);
+        }
+        screen_render(&info, picture);
+        drawn = true;
+        drawn_ms = now_ms();
+    }
+    oled_task(picture, now_ms());
+}
+
 // Restarts in USB boot mode, with the ports off.
 static void boot(void) {
     for (int p = 0; p < NUM_PORTS; p++) dmx_output_enable(&ports[p], false);
@@ -130,6 +157,7 @@ static void status(void) {
                                          "lost: fading", "lost: blackout", "lost: stopped"};
     printf("Power from %s. USB offers %s. Ports allowed on: %d\n",
            supply_is_poe() ? "PoE" : "USB", offer[budget.offer], budget.ports);
+    printf("Display: %s\n", oled_present() ? "connected" : "none found");
     if (watchdog_restart) puts("Last start: by the watchdog (the program had stopped)");
     if (usb_reconnects()) printf("USB bus re-joined %lu times\n", (unsigned long)usb_reconnects());
     struct net_status e = net_status();
@@ -230,6 +258,7 @@ int main(void) {
         dmx_output_init(&ports[p], &dmx_hw, p, SIGNAL_LOSS_CONFIG_DEFAULT);
     uint8_t mac[6];
     net_hw_mac(mac);
+    oled_init();
     node_init(&node, &node_io, mac);
     net_init(&net_hw, &node);
     power_budget_init(&budget, now_ms());
@@ -247,6 +276,7 @@ int main(void) {
         console_task();
         net_poll(ethernet_mode(), now_ms());
         if (time_reached(next)) {
+            screen_task();
             power_task();
             next = make_timeout_time_ms(10);
         }

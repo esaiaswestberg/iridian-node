@@ -9,6 +9,7 @@ add_library(iridian_core STATIC
     ${CMAKE_CURRENT_LIST_DIR}/rdm.c
     ${CMAKE_CURRENT_LIST_DIR}/rdm_discovery.c
     ${CMAKE_CURRENT_LIST_DIR}/sacn.c
+    ${CMAKE_CURRENT_LIST_DIR}/screen.c
     ${CMAKE_CURRENT_LIST_DIR}/signal_loss.c
     ${CMAKE_CURRENT_LIST_DIR}/usb_link.c
     ${CMAKE_CURRENT_LIST_DIR}/w5500.c
